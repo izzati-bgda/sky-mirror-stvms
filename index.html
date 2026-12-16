@@ -1,0 +1,2932 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Sky Mirror Trips — Kuala Selangor</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.min.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+          },
+          colors: {
+            navy: '#0f294a',
+            navydark: '#091b33',
+            skytop: '#0c356a',
+            skybottom: '#6cb4ee',
+            sunset: '#f97316',
+            sunsethover: '#ea580c',
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    body {
+      font-family: 'Inter', sans-serif;
+      background-color: #f4f7fb;
+      color: #0f172a;
+    }
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #eef2f6;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #cbd5e1;
+      border-radius: 9999px;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col bg-[#f4f7fb] text-slate-900">
+
+  <!-- Dark Blue Travel Header -->
+  <header class="bg-navy text-white shadow-md sticky top-0 z-30">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 py-4">
+      <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+        <!-- Brand -->
+        <div class="flex items-center gap-3">
+          <div class="w-10 h-10 rounded-2xl bg-sunset text-white flex items-center justify-center font-extrabold text-lg shadow-sm shrink-0">
+            SM
+          </div>
+          <div>
+            <h1 class="text-lg sm:text-xl font-extrabold tracking-tight text-white">Sky Mirror</h1>
+            <p class="text-xs text-sky-200">Kuala Selangor Boat Trips</p>
+          </div>
+        </div>
+
+        <!-- Demo User Dropdown + Reset -->
+        <div class="flex flex-wrap items-center gap-2">
+          <div class="flex items-center gap-2 bg-white/10 border border-white/15 rounded-2xl px-3.5 py-2 flex-1 sm:flex-initial">
+            <label for="userSwitcher" class="text-xs font-medium text-sky-200 whitespace-nowrap">User:</label>
+            <select id="userSwitcher" class="bg-transparent text-white text-xs sm:text-sm font-semibold focus:outline-none cursor-pointer w-full sm:w-56">
+              <!-- Populated dynamically -->
+            </select>
+          </div>
+          <button id="signOutBtn" onclick="signOutUser()" class="px-3.5 py-2 rounded-2xl bg-white/10 hover:bg-white/20 text-xs font-semibold text-sky-100 border border-white/15 transition whitespace-nowrap">
+            Sign out
+          </button>
+          <button id="resetDataBtn" class="px-3.5 py-2 rounded-2xl bg-white/10 hover:bg-white/20 text-xs font-semibold text-sky-100 border border-white/15 transition whitespace-nowrap">
+            Reset Data
+          </button>
+        </div>
+      </div>
+
+      <!-- Role Navigation Tabs -->
+      <nav id="roleNav" class="flex items-center gap-2 mt-4 pt-3 border-t border-white/10 overflow-x-auto pb-1">
+        <!-- Populated dynamically by role -->
+      </nav>
+    </div>
+  </header>
+
+  <!-- Compact Session & Time Bar -->
+  <div id="sessionBar" class="bg-white border-b border-slate-200/80">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 py-2.5 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 text-xs">
+      <div class="flex items-center gap-2 text-slate-600">
+        <span class="inline-block w-2 h-2 rounded-full bg-emerald-500"></span>
+        <span>Signed in: <strong id="activeUserBanner" class="text-slate-900"></strong></span>
+        <span id="activeRoleBadge" class="font-semibold px-2.5 py-0.5 rounded-full bg-sky-50 text-navy"></span>
+      </div>
+      <div class="flex flex-wrap items-center gap-2 text-slate-500">
+        <label for="simClockInput" class="font-medium text-slate-600">Current Time:</label>
+        <input type="datetime-local" id="simClockInput" class="border border-slate-200 rounded-xl px-2.5 py-1 text-xs text-slate-800 bg-slate-50 focus:outline-none focus:ring-2 focus:ring-sunset" />
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Banner -->
+  <div id="toastContainer" class="fixed bottom-4 right-4 z-50 flex flex-col gap-2 max-w-sm w-full pointer-events-none px-4 sm:px-0"></div>
+
+  <!-- Main Workspace -->
+  <main id="appMain" class="flex-1 max-w-6xl w-full mx-auto px-4 sm:px-6 py-6 sm:py-8">
+    <!-- Rendered dynamically -->
+  </main>
+
+  <!-- Modal Backdrop -->
+  <div id="modalBackdrop" class="fixed inset-0 bg-slate-900/60 backdrop-blur-xs z-40 hidden items-center justify-center p-4">
+    <div id="modalBox" class="bg-white rounded-3xl shadow-2xl border border-slate-100 max-w-lg w-full overflow-hidden">
+      <!-- Modal content injected here -->
+    </div>
+  </div>
+
+  <!-- Simple Footer -->
+  <footer class="bg-white border-t border-slate-200/80 mt-12">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 py-5 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-slate-500">
+      <p class="font-medium text-slate-600">Sky Mirror • Kuala Selangor Jetty</p>
+      <p>Safe &amp; private: No card numbers or passport details are ever stored.</p>
+    </div>
+  </footer>
+
+  <script>
+    /**
+     * ============================================================================
+     * INITIAL SEED DATA (From STVMS_SkyMirror_Data.xlsx)
+     * ============================================================================
+     */
+    const STORAGE_KEY = 'stvms_skymirror_state_v1';
+
+    const SEED_DATA = {
+      simNow: '2026-05-14T14:00',
+      currentUserId: 'U-101',
+
+      staticDemoQrPool: [
+        'SM-DEMO-VALID-01',
+        'SM-DEMO-VALID-02',
+        'SM-DEMO-VALID-03',
+        'SM-DEMO-VALID-04'
+      ],
+
+      users: [
+        { user_id: 'U-101', full_name: 'Aina Sofea', username: 'aina', pin: '1234', role: 'Tourist', email: 'aina.sofea@demo.my', phone: '012-3456781', status: 'Active' },
+        { user_id: 'U-102', full_name: 'Daniel Lim', username: 'daniel', pin: '1234', role: 'Tourist', email: 'daniel.lim@demo.my', phone: '013-9876542', status: 'Active' },
+        { user_id: 'U-103', full_name: 'Siti Mariam', username: 'siti', pin: '1234', role: 'Front Desk Staff', email: 'frontdesk@skymirror.my', phone: '019-2233445', status: 'Active' },
+        { user_id: 'U-104', full_name: 'Kapten Razak', username: 'razak', pin: '1234', role: 'Boat Operator', email: 'razak.boat@skymirror.my', phone: '017-5544332', status: 'Active' },
+        { user_id: 'U-105', full_name: 'Farid Hakim', username: 'farid', pin: '1234', role: 'Admin', email: 'admin@skymirror.my', phone: '011-7788990', status: 'Active' }
+      ],
+
+      tours: [
+        { tour_id: 'T-01', tour_name: 'Sky Mirror Classic Sandbar Experience', duration_mins: 150, adult_price_myr: 95, child_price_myr: 70, jetty_location: 'Kuala Selangor Jetty A', active_status: 'Active' },
+        { tour_id: 'T-02', tour_name: 'Sky Mirror Sunrise Photo Session', duration_mins: 180, adult_price_myr: 120, child_price_myr: 85, jetty_location: 'Kuala Selangor Jetty A', active_status: 'Active' },
+        { tour_id: 'T-03', tour_name: 'Sky Mirror + Blue Tears Combo', duration_mins: 240, adult_price_myr: 150, child_price_myr: 110, jetty_location: 'Kuala Selangor Jetty B', active_status: 'Active' }
+      ],
+
+      departures: [
+        { departure_id: 'D-201', tour_id: 'T-01', departure_date: '2026-05-15', departure_time: '07:30', delay_mins: 0, tide_window: '07:15 - 09:45', boat_name: 'Mirror Star 01', capacity: 20, status: 'Open', weather_note: 'Calm sea, low tide ideal' },
+        { departure_id: 'D-202', tour_id: 'T-02', departure_date: '2026-05-15', departure_time: '08:15', delay_mins: 0, tide_window: '08:00 - 11:00', boat_name: 'Mirror Star 02', capacity: 16, status: 'Limited', weather_note: 'Light breeze, proceed' },
+        { departure_id: 'D-203', tour_id: 'T-01', departure_date: '2026-05-16', departure_time: '08:00', delay_mins: 0, tide_window: '07:45 - 10:15', boat_name: 'Mirror Star 01', capacity: 20, status: 'Open', weather_note: 'Clear forecast' },
+        { departure_id: 'D-204', tour_id: 'T-03', departure_date: '2026-05-16', departure_time: '18:30', delay_mins: 0, tide_window: '18:15 - 22:15', boat_name: 'Blue Wave 03', capacity: 18, status: 'Cancelled', weather_note: 'Strong evening wind advisory' },
+        { departure_id: 'D-205', tour_id: 'T-01', departure_date: '2026-05-18', departure_time: '09:00', delay_mins: 0, tide_window: '08:45 - 11:15', boat_name: 'Mirror Star 02', capacity: 16, status: 'Open', weather_note: 'Spring low tide window' },
+        { departure_id: 'D-206', tour_id: 'T-02', departure_date: '2026-05-10', departure_time: '07:45', delay_mins: 0, tide_window: '07:30 - 10:30', boat_name: 'Mirror Star 01', capacity: 20, status: 'Completed', weather_note: 'Completed smoothly' }
+      ],
+
+      bookings: [
+        { booking_id: 'B-301', user_id: 'U-101', departure_id: 'D-201', booking_channel: 'Online', adults: 2, children: 1, total_myr: 260, payment_status: 'Paid', booking_status: 'Confirmed', created_at: '2026-05-10 14:20', special_note: 'Vegetarian snack request' },
+        { booking_id: 'B-302', user_id: 'U-102', departure_id: 'D-202', booking_channel: 'Online', adults: 4, children: 0, total_myr: 480, payment_status: 'Paid', booking_status: 'Confirmed', created_at: '2026-05-11 09:05', special_note: 'Bringing DSLR camera' },
+        { booking_id: 'B-303', user_id: 'U-101', departure_id: 'D-204', booking_channel: 'Online', adults: 2, children: 0, total_myr: 300, payment_status: 'Refund Pending', booking_status: 'Cancelled by Operator', created_at: '2026-05-11 18:40', special_note: 'Cancelled due to wind advisory' },
+        { booking_id: 'B-304', user_id: 'U-102', departure_id: 'D-206', booking_channel: 'Online', adults: 2, children: 1, total_myr: 325, payment_status: 'Paid', booking_status: 'Completed', created_at: '2026-05-05 11:15', special_note: 'Morning photography group' },
+        { booking_id: 'B-305', user_id: 'U-101', departure_id: 'D-205', booking_channel: 'Front Desk', adults: 1, children: 0, total_myr: 95, payment_status: 'Pending', booking_status: 'Pending Payment', created_at: '2026-05-12 16:00', special_note: 'Walk-in reservation hold' }
+      ],
+
+      tickets: [
+        { ticket_id: 'TK-401', booking_id: 'B-301', qr_code: 'SM-B301-20260515-A1', participant_count: 3, ticket_status: 'Valid', checked_in_at: '', checked_in_by: '' },
+        { ticket_id: 'TK-402', booking_id: 'B-302', qr_code: 'SM-B302-20260515-B2', participant_count: 4, ticket_status: 'Valid', checked_in_at: '', checked_in_by: '' },
+        { ticket_id: 'TK-403', booking_id: 'B-303', qr_code: 'SM-B303-20260516-C3', participant_count: 2, ticket_status: 'Cancelled', checked_in_at: '', checked_in_by: '' },
+        { ticket_id: 'TK-404', booking_id: 'B-304', qr_code: 'SM-B304-20260510-D4', participant_count: 3, ticket_status: 'Used', checked_in_at: '2026-05-10 07:22', checked_in_by: 'U-104' }
+      ],
+
+      payments: [
+        { payment_id: 'P-501', booking_id: 'B-301', method: 'FPX Online Banking (Demo)', amount_myr: 260, payment_status: 'Success', transaction_ref: 'FPX2026051001', paid_at: '2026-05-10 14:22' },
+        { payment_id: 'P-502', booking_id: 'B-302', method: 'E-Wallet (Demo)', amount_myr: 480, payment_status: 'Success', transaction_ref: 'EWL2026051102', paid_at: '2026-05-11 09:07' },
+        { payment_id: 'P-503', booking_id: 'B-303', method: 'FPX Online Banking (Demo)', amount_myr: 300, payment_status: 'Success', transaction_ref: 'FPX2026051103', paid_at: '2026-05-11 18:42' },
+        { payment_id: 'P-504', booking_id: 'B-304', method: 'Card Gateway (Demo)', amount_myr: 325, payment_status: 'Success', transaction_ref: 'CRD2026050504', paid_at: '2026-05-05 11:18' }
+      ],
+
+      refunds: [
+        { refund_id: 'R-601', booking_id: 'B-303', requested_by: 'U-103', reason: 'Operator cancelled due to wind advisory', policy_tier: '100% Operator Cancel', refund_percent: 100, refund_amount_myr: 300, refund_status: 'Pending', approved_by: '', updated_at: '2026-05-12 08:30' }
+      ],
+
+      alerts: [
+        { alert_id: 'A-701', departure_id: 'D-204', alert_type: 'Weather Cancellation', channel: 'In-App & SMS Sim', message: 'Trip D-204 on 16 May 2026 is cancelled due to strong winds. You get 100% money back.', alert_status: 'Approved', sent_by: 'U-105', approved_by: 'U-105', sent_at: '2026-05-12 08:15' },
+        { alert_id: 'A-702', departure_id: 'D-201', alert_type: 'Boarding Reminder', channel: 'In-App', message: 'Please arrive at Kuala Selangor Jetty A 20 minutes before 07:30 for Trip D-201.', alert_status: 'Approved', sent_by: 'U-105', approved_by: 'U-105', sent_at: '2026-05-14 18:00' }
+      ],
+
+      feedback: [
+        { feedback_id: 'F-801', booking_id: 'B-304', user_id: 'U-102', rating: 5, comment: 'Clear reflection, helpful boat crew and smooth QR boarding.', submitted_at: '2026-05-10 12:10' }
+      ]
+    };
+
+    /**
+     * ============================================================================
+     * STATE MANAGEMENT & PERSISTENCE
+     * ============================================================================
+     */
+    let appState = loadState();
+    let activeTab = '';
+    let authScreenMode = 'signin';
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (parsed && Array.isArray(parsed.users) && Array.isArray(parsed.bookings)) {
+            return parsed;
+          }
+        }
+      } catch (e) {
+        console.warn('Failed to parse saved state, falling back to seed data.', e);
+      }
+      return JSON.parse(JSON.stringify(SEED_DATA));
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
+      } catch (e) {
+        console.error('Error saving state to localStorage:', e);
+      }
+    }
+
+    window.addEventListener('storage', (e) => {
+      if (e.key === STORAGE_KEY && e.newValue) {
+        appState = loadState();
+        renderAll();
+      }
+    });
+
+    function resetState() {
+      appState = JSON.parse(JSON.stringify(SEED_DATA));
+      saveState();
+      activeTab = getDefaultTabForRole(getCurrentUser().role);
+      renderAll();
+      showToast('Demo data reset to start.', 'info');
+    }
+
+    /**
+     * ============================================================================
+     * DOMAIN HELPERS & BUSINESS RULES
+     * ============================================================================
+     */
+    function getCurrentUser() {
+      if (!appState.currentUserId) return null;
+      return appState.users.find(u => u.user_id === appState.currentUserId) || null;
+    }
+
+    function signOutUser() {
+      stopQrScanner();
+      appState.currentUserId = '';
+      authScreenMode = 'signin';
+      saveState();
+      renderAll();
+      showToast('Signed out.', 'info');
+    }
+
+    function getUserById(uid) {
+      return appState.users.find(u => u.user_id === uid);
+    }
+
+    function getTourById(tid) {
+      return appState.tours.find(t => t.tour_id === tid);
+    }
+
+    function getDepartureById(did) {
+      return appState.departures.find(d => d.departure_id === did);
+    }
+
+    function getBookingById(bid) {
+      return appState.bookings.find(b => b.booking_id === bid);
+    }
+
+    function getTicketByBookingId(bid) {
+      return appState.tickets.find(t => t.booking_id === bid);
+    }
+
+    function ensureStaticQrForNewTourist(user) {
+      if (!user || user.role !== 'Tourist') return;
+      const isExistingSeedUser = SEED_DATA.users.some(su => su.user_id === user.user_id);
+      if (isExistingSeedUser) return;
+
+      const staticPool = ['SM-DEMO-VALID-01', 'SM-DEMO-VALID-02', 'SM-DEMO-VALID-03', 'SM-DEMO-VALID-04'];
+      const hasAnyTicket = appState.bookings.some(b => b.user_id === user.user_id);
+      if (hasAnyTicket) return;
+
+      const openDeps = ['D-201', 'D-202', 'D-203', 'D-205'];
+      staticPool.forEach((qrCode, idx) => {
+        const depId = openDeps[idx % openDeps.length];
+        const bkId = nextId('B', appState.bookings, 'booking_id');
+        const tkId = nextId('TK', appState.tickets, 'ticket_id');
+        appState.bookings.unshift({
+          booking_id: bkId,
+          user_id: user.user_id,
+          departure_id: depId,
+          booking_channel: 'Online',
+          adults: 1,
+          children: 0,
+          total_myr: 95,
+          payment_status: 'Paid',
+          booking_status: 'Confirmed',
+          created_at: formatNowTimestamp(),
+          special_note: 'Static demo QR pass'
+        });
+        appState.tickets.unshift({
+          ticket_id: tkId,
+          booking_id: bkId,
+          qr_code: qrCode,
+          participant_count: 1,
+          ticket_status: 'Valid',
+          checked_in_at: '',
+          checked_in_by: ''
+        });
+      });
+    }
+
+    function getSimNowDate() {
+      const parsed = new Date(appState.simNow);
+      return isNaN(parsed.getTime()) ? new Date('2026-05-14T14:00:00') : parsed;
+    }
+
+    function formatNowTimestamp() {
+      const d = getSimNowDate();
+      const pad = n => String(n).padStart(2, '0');
+      return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())} ${pad(d.getHours())}:${pad(d.getMinutes())}`;
+    }
+
+    function nextId(prefix, collection, key) {
+      let maxNum = 0;
+      collection.forEach(item => {
+        const val = String(item[key] || '');
+        const match = val.match(/(\d+)$/);
+        if (match) {
+          const num = parseInt(match[1], 10);
+          if (num > maxNum) maxNum = num;
+        }
+      });
+      return `${prefix}-${maxNum + 1}`;
+    }
+
+    function getSeatsLeft(departureId) {
+      const dep = getDepartureById(departureId);
+      if (!dep) return 0;
+      const activeBookings = appState.bookings.filter(b =>
+        b.departure_id === departureId &&
+        !['Cancelled', 'Cancelled by Operator', 'Refunded'].includes(b.booking_status)
+      );
+      const bookedPax = activeBookings.reduce((sum, b) => sum + Number(b.adults || 0) + Number(b.children || 0), 0);
+      return Math.max(0, Number(dep.capacity) - bookedPax);
+    }
+
+    function getBookedCount(departureId) {
+      const activeBookings = appState.bookings.filter(b =>
+        b.departure_id === departureId &&
+        !['Cancelled', 'Cancelled by Operator', 'Refunded'].includes(b.booking_status)
+      );
+      return activeBookings.reduce((sum, b) => sum + Number(b.adults || 0) + Number(b.children || 0), 0);
+    }
+
+    function evaluateRefundPolicy(booking, isOperatorCancel = false) {
+      const dep = getDepartureById(booking.departure_id);
+      const ticket = getTicketByBookingId(booking.booking_id);
+      const paidAmount = Number(booking.total_myr || 0);
+
+      if (ticket && ticket.ticket_status === 'Used') {
+        return {
+          tier: '0% After Boarding',
+          percent: 0,
+          amount: 0,
+          hoursDiff: 0,
+          explanation: 'Already boarded. No money back.'
+        };
+      }
+
+      if (isOperatorCancel || booking.booking_status === 'Cancelled by Operator' || (dep && dep.status === 'Cancelled')) {
+        return {
+          tier: '100% Operator Cancel',
+          percent: 100,
+          amount: paidAmount,
+          hoursDiff: null,
+          explanation: 'Operator cancelled trip — 100% money back.'
+        };
+      }
+
+      const depDateTime = dep ? new Date(`${dep.departure_date}T${dep.departure_time}:00`) : new Date();
+      const now = getSimNowDate();
+      const hoursDiff = (depDateTime.getTime() - now.getTime()) / (1000 * 60 * 60);
+
+      if (hoursDiff >= 72) {
+        return {
+          tier: '100% (72h+ Before)',
+          percent: 100,
+          amount: paidAmount,
+          hoursDiff,
+          explanation: `${hoursDiff.toFixed(1)}h before trip — 100% money back.`
+        };
+      } else if (hoursDiff >= 24) {
+        return {
+          tier: '50% (24h–72h Before)',
+          percent: 50,
+          amount: Math.round(paidAmount * 0.5 * 100) / 100,
+          hoursDiff,
+          explanation: `${hoursDiff.toFixed(1)}h before trip — 50% money back.`
+        };
+      } else {
+        return {
+          tier: '0% (Under 24h)',
+          percent: 0,
+          amount: 0,
+          hoursDiff,
+          explanation: `${Math.max(0, hoursDiff).toFixed(1)}h before trip — 0% money back.`
+        };
+      }
+    }
+
+    /**
+     * ============================================================================
+     * ROLE NAVIGATION DEFINITIONS (Plain, friendly words)
+     * ============================================================================
+     */
+    const ROLE_MENUS = {
+      'Tourist': [
+        { id: 't_explore', label: 'Trips' },
+        { id: 't_bookings', label: 'My Bookings' },
+        { id: 't_tickets', label: 'My Tickets' },
+        { id: 't_alerts', label: 'Alerts & Reviews' }
+      ],
+      'Front Desk Staff': [
+        { id: 'fd_bookings', label: 'All Bookings' },
+        { id: 'fd_walkin', label: 'Walk-In Booking' },
+        { id: 'fd_refunds', label: 'Money Back Requests' }
+      ],
+      'Boat Operator': [
+        { id: 'bo_scan', label: 'Scan QR' },
+        { id: 'bo_checkin', label: 'Check-In' },
+        { id: 'bo_manifest', label: 'Boat Lists' }
+      ],
+      'Admin': [
+        { id: 'ad_dashboard', label: 'Overview' },
+        { id: 'ad_departures', label: 'Trips & Delays' },
+        { id: 'ad_refunds', label: 'Money Back' },
+        { id: 'ad_alerts', label: 'Alerts' }
+      ]
+    };
+
+    function getDefaultTabForRole(role) {
+      const items = ROLE_MENUS[role] || [];
+      return items.length ? items[0].id : '';
+    }
+
+    /**
+     * ============================================================================
+     * UI HELPERS
+     * ============================================================================
+     */
+    function showToast(message, type = 'success') {
+      const container = document.getElementById('toastContainer');
+      const colors = {
+        success: 'bg-emerald-800 text-white',
+        error: 'bg-rose-800 text-white',
+        warning: 'bg-amber-800 text-white',
+        info: 'bg-navy text-white'
+      };
+      const toast = document.createElement('div');
+      toast.className = `pointer-events-auto px-4 py-3.5 rounded-2xl shadow-xl text-sm font-medium flex items-center justify-between gap-3 ${colors[type] || colors.info}`;
+      toast.innerHTML = `
+        <span>${escapeHtml(message)}</span>
+        <button class="text-white/70 hover:text-white font-bold text-lg leading-none" onclick="this.parentElement.remove()">&times;</button>
+      `;
+      container.appendChild(toast);
+      setTimeout(() => {
+        if (toast.parentElement) toast.remove();
+      }, 4500);
+    }
+
+    function openModal(htmlContent) {
+      const backdrop = document.getElementById('modalBackdrop');
+      const box = document.getElementById('modalBox');
+      box.innerHTML = htmlContent;
+      backdrop.classList.remove('hidden');
+      backdrop.classList.add('flex');
+    }
+
+    function closeModal() {
+      const backdrop = document.getElementById('modalBackdrop');
+      backdrop.classList.add('hidden');
+      backdrop.classList.remove('flex');
+    }
+
+    document.getElementById('modalBackdrop').addEventListener('click', (e) => {
+      if (e.target.id === 'modalBackdrop') closeModal();
+    });
+
+    function escapeHtml(str) {
+      return String(str ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#039;');
+    }
+
+    // Friendly plain-word status labels with clear colours
+    function friendlyStatusLabel(status) {
+      const labels = {
+        'Cancelled': 'Trip cancelled',
+        'Cancelled by Operator': 'Trip cancelled',
+        'Pending Payment': 'Unpaid',
+        'Refund Pending': 'Money back pending',
+        'Refunded': 'Money returned',
+        'Pending Review': 'Needs review'
+      };
+      return labels[status] || status;
+    }
+
+    function statusBadge(status) {
+      const s = String(status || '');
+      const map = {
+        'Open': 'bg-emerald-100 text-emerald-800',
+        'Limited': 'bg-amber-100 text-amber-800',
+        'Cancelled': 'bg-rose-100 text-rose-800',
+        'Cancelled by Operator': 'bg-rose-100 text-rose-800',
+        'Completed': 'bg-indigo-100 text-indigo-800',
+        'Confirmed': 'bg-emerald-100 text-emerald-800',
+        'Pending Payment': 'bg-amber-100 text-amber-800',
+        'Pending': 'bg-amber-100 text-amber-800',
+        'Paid': 'bg-emerald-100 text-emerald-800',
+        'Refund Pending': 'bg-orange-100 text-orange-800',
+        'Refunded': 'bg-slate-200 text-slate-800',
+        'Valid': 'bg-emerald-100 text-emerald-800',
+        'Used': 'bg-sky-100 text-sky-800',
+        'Pending Approval': 'bg-amber-100 text-amber-800',
+        'Pending Review': 'bg-amber-100 text-amber-800',
+        'Approved': 'bg-emerald-100 text-emerald-800',
+        'Rejected': 'bg-rose-100 text-rose-800',
+        'Delayed': 'bg-amber-100 text-amber-800'
+      };
+      const cls = map[s] || 'bg-slate-100 text-slate-700';
+      return `<span class="inline-flex items-center px-3 py-1 rounded-full text-xs font-bold ${cls}">${escapeHtml(friendlyStatusLabel(s))}</span>`;
+    }
+
+    function formatDelayedTime(timeStr, delayMins) {
+      if (!delayMins || Number(delayMins) <= 0) return timeStr;
+      const [h, m] = String(timeStr).split(':').map(Number);
+      const total = h * 60 + m + Number(delayMins);
+      const nh = Math.floor((total / 60) % 24);
+      const nm = total % 60;
+      return `${String(nh).padStart(2, '0')}:${String(nm).padStart(2, '0')}`;
+    }
+    function generateQrSvg(codeText, size = 176) {
+      const safeCode = String(codeText || '').trim();
+      if (typeof QRCode !== 'undefined') {
+        try {
+          const tempDiv = document.createElement('div');
+          const innerSize = size - 28;
+          new QRCode(tempDiv, {
+            text: safeCode,
+            width: innerSize,
+            height: innerSize,
+            colorDark: '#000000',
+            colorLight: '#ffffff',
+            correctLevel: QRCode.CorrectLevel.L
+          });
+          const srcCanvas = tempDiv.querySelector('canvas');
+          if (srcCanvas) {
+            const paddedCanvas = document.createElement('canvas');
+            paddedCanvas.width = size;
+            paddedCanvas.height = size;
+            const ctx = paddedCanvas.getContext('2d');
+            ctx.imageSmoothingEnabled = false;
+            ctx.fillStyle = '#ffffff';
+            ctx.fillRect(0, 0, size, size);
+            ctx.drawImage(srcCanvas, 14, 14, innerSize, innerSize);
+            const dataUrl = paddedCanvas.toDataURL('image/png');
+            return `<img src="${dataUrl}" alt="${escapeHtml(safeCode)}" width="${size}" height="${size}" style="image-rendering: pixelated;" class="rounded-2xl border border-slate-200 bg-white" />`;
+          }
+        } catch (err) {
+          console.warn('QRCode generation fallback:', err);
+        }
+      }
+      return `<div class="rounded-2xl border border-slate-200 bg-white p-4 font-mono text-xs font-bold text-navy text-center">${escapeHtml(safeCode)}</div>`;
+    }
+
+    /**
+     * ============================================================================
+     * HEADER & NAVIGATION RENDERING
+     * ============================================================================
+     */
+    function renderHeader() {
+      const switcher = document.getElementById('userSwitcher');
+      switcher.innerHTML = `
+        ${!appState.currentUserId ? '<option value="" class="text-slate-900 bg-white" selected>-- Signed out --</option>' : ''}
+        ${appState.users.map(u => `
+          <option value="${u.user_id}" class="text-slate-900 bg-white" ${u.user_id === appState.currentUserId ? 'selected' : ''}>
+            ${escapeHtml(u.full_name)} (${escapeHtml(u.role)})
+          </option>
+        `).join('')}
+      `;
+
+      const user = getCurrentUser();
+      const sessionBar = document.getElementById('sessionBar');
+      const signOutBtn = document.getElementById('signOutBtn');
+      const nav = document.getElementById('roleNav');
+
+      if (!user) {
+        if (sessionBar) sessionBar.classList.add('hidden');
+        if (signOutBtn) signOutBtn.classList.add('hidden');
+        nav.innerHTML = `
+          <span class="px-4 py-2 text-xs sm:text-sm font-bold text-sky-200">Guest Sign In</span>
+        `;
+        return;
+      }
+
+      if (sessionBar) sessionBar.classList.remove('hidden');
+      if (signOutBtn) signOutBtn.classList.remove('hidden');
+      document.getElementById('activeUserBanner').textContent = user.full_name;
+      document.getElementById('activeRoleBadge').textContent = user.role;
+
+      const clockInput = document.getElementById('simClockInput');
+      clockInput.value = appState.simNow;
+
+      const menus = ROLE_MENUS[user.role] || [];
+      if (!menus.some(m => m.id === activeTab)) {
+        activeTab = getDefaultTabForRole(user.role);
+      }
+
+      nav.innerHTML = menus.map(item => {
+        const isActive = item.id === activeTab;
+        const badgeCount = getNavBadgeCount(item.id, user);
+        return `
+          <button
+            onclick="switchTab('${item.id}')"
+            class="px-4 py-2.5 rounded-2xl text-xs sm:text-sm font-bold transition whitespace-nowrap flex items-center gap-2 ${
+              isActive
+                ? 'bg-sunset text-white shadow-sm'
+                : 'text-sky-100 hover:bg-white/10 hover:text-white'
+            }"
+          >
+            <span>${escapeHtml(item.label)}</span>
+            ${badgeCount > 0 ? `<span class="px-2 py-0.5 rounded-full text-[11px] font-extrabold ${isActive ? 'bg-white text-sunset' : 'bg-white/20 text-white'}">${badgeCount}</span>` : ''}
+          </button>
+        `;
+      }).join('');
+    }
+
+    function getNavBadgeCount(tabId, user) {
+      if (tabId === 't_bookings') {
+        return appState.bookings.filter(b => b.user_id === user.user_id && b.payment_status === 'Pending').length;
+      }
+      if (tabId === 't_tickets') {
+        const myPaidBookingIds = appState.bookings
+          .filter(b => b.user_id === user.user_id && b.payment_status === 'Paid')
+          .map(b => b.booking_id);
+        return appState.tickets.filter(t => myPaidBookingIds.includes(t.booking_id) && t.ticket_status === 'Valid').length;
+      }
+      if (tabId === 'fd_refunds' || tabId === 'ad_refunds') {
+        return appState.refunds.filter(r => r.refund_status === 'Pending' || r.refund_status === 'Pending Approval').length;
+      }
+      if (tabId === 'ad_alerts') {
+        return appState.alerts.filter(a => a.alert_status === 'Pending Review').length;
+      }
+      return 0;
+    }
+
+    function switchTab(tabId) {
+      stopQrScanner();
+      activeTab = tabId;
+      renderAll();
+    }
+
+    document.getElementById('userSwitcher').addEventListener('change', (e) => {
+      stopQrScanner();
+      if (!e.target.value) return;
+      appState.currentUserId = e.target.value;
+      const switchedUser = getCurrentUser();
+      ensureStaticQrForNewTourist(switchedUser);
+      activeTab = getDefaultTabForRole(switchedUser.role);
+      saveState();
+      renderAll();
+      showToast(`Switched to ${switchedUser.full_name}`, 'info');
+    });
+
+    document.getElementById('simClockInput').addEventListener('change', (e) => {
+      if (e.target.value) {
+        appState.simNow = e.target.value;
+        saveState();
+        renderAll();
+        showToast('Current time updated.', 'info');
+      }
+    });
+
+    document.getElementById('resetDataBtn').addEventListener('click', () => {
+      openModal(`
+        <div class="p-6 sm:p-7">
+          <h3 class="text-lg font-extrabold text-slate-900">Reset all demo data?</h3>
+          <p class="text-sm text-slate-600 mt-2">This puts all trips, bookings, tickets, and alerts back to the starting state.</p>
+          <div class="mt-6 flex justify-end gap-2">
+            <button onclick="closeModal()" class="px-4 py-2.5 rounded-2xl border border-slate-200 text-sm font-semibold text-slate-700 hover:bg-slate-50">Keep Data</button>
+            <button onclick="closeModal(); resetState();" class="px-5 py-2.5 rounded-2xl bg-sunset text-white text-sm font-bold hover:bg-sunsethover">Reset Now</button>
+          </div>
+        </div>
+      `);
+    });
+
+    /**
+     * ============================================================================
+     * AUTH / SIGN-IN & CREATE TOURIST ACCOUNT VIEW
+     * ============================================================================
+     */
+    function setAuthMode(mode) {
+      authScreenMode = mode;
+      renderAll();
+    }
+
+    function renderAuthScreen() {
+      const isSignIn = authScreenMode === 'signin';
+
+      return `
+        <div class="max-w-md mx-auto space-y-6 py-4">
+          <div class="text-center space-y-1">
+            <h2 class="text-2xl sm:text-3xl font-extrabold text-slate-900">Welcome to Sky Mirror</h2>
+            <p class="text-sm text-slate-600">Sign in to book a boat trip or view your QR tickets.</p>
+          </div>
+
+          <!-- Two Options Toggle -->
+          <div class="bg-white rounded-3xl border border-slate-100 p-2 shadow-sm grid grid-cols-2 gap-2">
+            <button
+              type="button"
+              onclick="setAuthMode('signin')"
+              class="py-3 px-4 rounded-2xl text-xs sm:text-sm font-extrabold transition ${
+                isSignIn ? 'bg-navy text-white shadow-sm' : 'text-slate-600 hover:bg-slate-50'
+              }"
+            >
+              Sign in
+            </button>
+            <button
+              type="button"
+              onclick="setAuthMode('signup')"
+              class="py-3 px-4 rounded-2xl text-xs sm:text-sm font-extrabold transition ${
+                !isSignIn ? 'bg-navy text-white shadow-sm' : 'text-slate-600 hover:bg-slate-50'
+              }"
+            >
+              New tourist? Create account
+            </button>
+          </div>
+
+          <!-- Card Form -->
+          <div class="bg-white rounded-3xl border border-slate-100 p-6 sm:p-8 shadow-sm space-y-5">
+            ${isSignIn ? `
+              <form id="touristSignInForm" class="space-y-4">
+                <div>
+                  <label for="loginIdentifier" class="block text-xs font-bold text-slate-700 mb-1.5">Username or Email</label>
+                  <input
+                    type="text"
+                    id="loginIdentifier"
+                    required
+                    placeholder="e.g., aina or aina.sofea@demo.my"
+                    class="w-full border border-slate-300 rounded-2xl px-4 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-sunset"
+                  />
+                </div>
+
+                <div>
+                  <label for="loginPin" class="block text-xs font-bold text-slate-700 mb-1.5">4-Digit Demo PIN</label>
+                  <input
+                    type="password"
+                    id="loginPin"
+                    inputmode="numeric"
+                    maxlength="4"
+                    placeholder="1234"
+                    class="w-full border border-slate-300 rounded-2xl px-4 py-3 text-sm tracking-widest font-bold focus:outline-none focus:ring-2 focus:ring-sunset"
+                  />
+                  <p class="text-[11px] text-slate-400 mt-1">Existing test users can sign in by email (or PIN 1234).</p>
+                </div>
+
+                <p id="authErrorMsg" class="hidden text-xs font-bold text-rose-700 bg-rose-50 px-3.5 py-2.5 rounded-2xl"></p>
+
+                <button type="submit" class="w-full py-3.5 rounded-2xl bg-sunset hover:bg-sunsethover text-white text-sm sm:text-base font-extrabold shadow-sm">
+                  Sign in
+                </button>
+              </form>
+
+              <!-- Quick Demo Test Accounts -->
+              <div class="pt-4 border-t border-slate-100 space-y-2">
+                <p class="text-xs font-bold text-slate-500">Test users (tap to fill email):</p>
+                <div class="flex flex-wrap gap-1.5">
+                  ${SEED_DATA.users.map(u => `
+                    <button
+                      type="button"
+                      onclick="document.getElementById('loginIdentifier').value='${escapeHtml(u.email)}'; document.getElementById('loginPin').value='1234';"
+                      class="px-2.5 py-1.5 rounded-xl bg-slate-50 hover:bg-sky-50 border border-slate-200 text-xs font-semibold text-slate-700"
+                    >
+                      ${escapeHtml(u.full_name)} (${escapeHtml(u.role)})
+                    </button>
+                  `).join('')}
+                </div>
+              </div>
+            ` : `
+              <form id="createTouristForm" class="space-y-4">
+                <div>
+                  <label for="newFullName" class="block text-xs font-bold text-slate-700 mb-1.5">Full Name</label>
+                  <input
+                    type="text"
+                    id="newFullName"
+                    required
+                    placeholder="e.g., Nurul Huda"
+                    class="w-full border border-slate-300 rounded-2xl px-4 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-sunset"
+                  />
+                </div>
+
+                <div>
+                  <label for="newUsername" class="block text-xs font-bold text-slate-700 mb-1.5">Made-up Username</label>
+                  <input
+                    type="text"
+                    id="newUsername"
+                    required
+                    placeholder="e.g., nurul88"
+                    class="w-full border border-slate-300 rounded-2xl px-4 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-sunset"
+                  />
+                </div>
+
+                <div>
+                  <label for="newDemoPin" class="block text-xs font-bold text-slate-700 mb-1.5">4-Digit Demo PIN</label>
+                  <input
+                    type="password"
+                    id="newDemoPin"
+                    inputmode="numeric"
+                    maxlength="4"
+                    required
+                    placeholder="4 digits (e.g., 4589)"
+                    class="w-full border border-slate-300 rounded-2xl px-4 py-3 text-sm tracking-widest font-bold focus:outline-none focus:ring-2 focus:ring-sunset"
+                  />
+                </div>
+
+                <p id="authErrorMsg" class="hidden text-xs font-bold text-rose-700 bg-rose-50 px-3.5 py-2.5 rounded-2xl"></p>
+
+                <button type="submit" class="w-full py-3.5 rounded-2xl bg-sunset hover:bg-sunsethover text-white text-sm sm:text-base font-extrabold shadow-sm">
+                  Create account
+                </button>
+              </form>
+            `}
+
+            <div class="bg-amber-50 border border-amber-200/80 rounded-2xl px-4 py-3 text-center">
+              <p class="text-xs font-bold text-amber-900">Demo only. Do not use a real password or PIN.</p>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function attachAuthListeners() {
+      const signInForm = document.getElementById('touristSignInForm');
+      if (signInForm) {
+        signInForm.addEventListener('submit', (e) => {
+          e.preventDefault();
+          const identifier = document.getElementById('loginIdentifier').value.trim().toLowerCase();
+          const pin = document.getElementById('loginPin').value.trim();
+          const errEl = document.getElementById('authErrorMsg');
+
+          const matchedUser = appState.users.find(u =>
+            (u.email && u.email.toLowerCase() === identifier) ||
+            (u.username && u.username.toLowerCase() === identifier)
+          );
+
+          if (!matchedUser) {
+            errEl.textContent = 'Account not found. Check your username or email.';
+            errEl.classList.remove('hidden');
+            return;
+          }
+
+          const isEmailMatch = matchedUser.email && matchedUser.email.toLowerCase() === identifier;
+          if (!isEmailMatch || pin !== '') {
+            const expectedPin = matchedUser.pin || '1234';
+            if (pin !== expectedPin) {
+              errEl.textContent = 'Wrong 4-digit demo PIN.';
+              errEl.classList.remove('hidden');
+              return;
+            }
+          }
+
+          appState.currentUserId = matchedUser.user_id;
+          ensureStaticQrForNewTourist(matchedUser);
+          activeTab = getDefaultTabForRole(matchedUser.role);
+          saveState();
+          renderAll();
+          showToast(`Signed in as ${matchedUser.full_name}`, 'success');
+        });
+      }
+
+      const createForm = document.getElementById('createTouristForm');
+      if (createForm) {
+        createForm.addEventListener('submit', (e) => {
+          e.preventDefault();
+          const fullName = document.getElementById('newFullName').value.trim();
+          const username = document.getElementById('newUsername').value.trim();
+          const pin = document.getElementById('newDemoPin').value.trim();
+          const errEl = document.getElementById('authErrorMsg');
+
+          if (!fullName) {
+            errEl.textContent = 'Please enter your full name.';
+            errEl.classList.remove('hidden');
+            return;
+          }
+
+          if (!username) {
+            errEl.textContent = 'Please enter a username.';
+            errEl.classList.remove('hidden');
+            return;
+          }
+
+          const usernameTaken = appState.users.some(u =>
+            (u.username && u.username.toLowerCase() === username.toLowerCase()) ||
+            (u.email && u.email.toLowerCase() === username.toLowerCase())
+          );
+          if (usernameTaken) {
+            errEl.textContent = 'That username is already taken. Choose another one.';
+            errEl.classList.remove('hidden');
+            return;
+          }
+
+          if (!/^\d{4}$/.test(pin)) {
+            errEl.textContent = 'PIN must be exactly 4 digits (0-9).';
+            errEl.classList.remove('hidden');
+            return;
+          }
+
+          const newUserId = nextId('U', appState.users, 'user_id');
+          const newTourist = {
+            user_id: newUserId,
+            full_name: fullName,
+            username: username,
+            pin: pin,
+            role: 'Tourist',
+            email: '',
+            phone: '',
+            status: 'Active'
+          };
+
+          appState.users.push(newTourist);
+          appState.currentUserId = newUserId;
+          ensureStaticQrForNewTourist(newTourist);
+          activeTab = getDefaultTabForRole('Tourist');
+          saveState();
+          renderAll();
+          showToast(`Account created! 4 valid QR tickets generated for ${fullName}.`, 'success');
+        });
+      }
+    }
+
+    /**
+     * ============================================================================
+     * TOURIST VIEWS
+     * ============================================================================
+     */
+    function renderTouristExplore(user) {
+      const bookableDepartures = appState.departures.filter(d => d.status !== 'Cancelled' && d.status !== 'Completed');
+      const firstOpenDep = bookableDepartures.find(d => getSeatsLeft(d.departure_id) > 0);
+
+      return `
+        <div class="space-y-8">
+          <!-- One-line summary -->
+          <p class="text-sm sm:text-base font-medium text-slate-600">Pick an upcoming low-tide boat trip and reserve your seats in minutes.</p>
+
+          <!-- Blue Sky Gradient Hero Banner -->
+          <section class="rounded-3xl bg-gradient-to-b from-[#0b2e59] via-[#1d5fa3] to-[#7ec4f8] px-6 py-12 sm:px-12 sm:py-16 text-center text-white shadow-lg">
+            <p class="text-xs sm:text-sm font-bold uppercase tracking-widest text-sky-100 mb-3">Kuala Selangor Boat Tours</p>
+            <h2 class="text-3xl sm:text-5xl font-extrabold tracking-tight text-white leading-tight">See the Sky Mirror</h2>
+            <p class="mt-3 text-sm sm:text-lg text-sky-50 max-w-xl mx-auto leading-relaxed">
+              Walk on the mirror-like sandbar at low tide. Easy online booking with instant QR boarding passes.
+            </p>
+            <div class="mt-7">
+              <button
+                onclick="${firstOpenDep ? `document.getElementById('upcomingTripsSection').scrollIntoView({ behavior: 'smooth' })` : ''}"
+                class="px-8 py-4 rounded-2xl bg-sunset hover:bg-sunsethover text-white text-base sm:text-lg font-extrabold shadow-md transition active:scale-[0.99]"
+              >
+                Book a Trip
+              </button>
+            </div>
+          </section>
+
+          <!-- Upcoming Trip Cards -->
+          <section id="upcomingTripsSection" class="space-y-4">
+            <div class="flex items-center justify-between">
+              <h3 class="text-xl sm:text-2xl font-extrabold text-slate-900">Upcoming Trips</h3>
+              <span class="text-xs sm:text-sm font-medium text-slate-500">${bookableDepartures.length} trips available</span>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+              ${bookableDepartures.map(dep => {
+                const tour = getTourById(dep.tour_id);
+                const seatsLeft = getSeatsLeft(dep.departure_id);
+                const isSoldOut = seatsLeft <= 0;
+                return `
+                  <div class="bg-white rounded-3xl border border-slate-100 shadow-sm hover:shadow-md transition p-6 flex flex-col justify-between gap-5">
+                    <div class="space-y-4">
+                      <div class="flex items-center justify-between gap-2">
+                        <span class="text-xs font-bold px-3 py-1 rounded-full bg-sky-50 text-navy">${escapeHtml(dep.departure_id)}</span>
+                        ${statusBadge(dep.status)}
+                      </div>
+
+                      <div>
+                        <h4 class="text-lg font-extrabold text-slate-900 leading-snug">${escapeHtml(tour ? tour.tour_name : dep.tour_id)}</h4>
+                        <p class="text-xs sm:text-sm text-slate-500 mt-1">${escapeHtml(tour ? tour.jetty_location : '')} • ${escapeHtml(dep.boat_name)}</p>
+                      </div>
+
+                      <div class="bg-slate-50 rounded-2xl p-4 space-y-2 text-sm">
+                        <div class="flex justify-between">
+                          <span class="text-slate-500">Date &amp; Time</span>
+                          <span class="font-bold text-slate-900 text-right">
+                            ${escapeHtml(dep.departure_date)} • ${escapeHtml(dep.departure_time)}
+                            ${Number(dep.delay_mins) > 0 ? `<span class="block text-xs text-amber-700 font-bold">Delayed +${dep.delay_mins}m (&rarr; ${formatDelayedTime(dep.departure_time, dep.delay_mins)})</span>` : ''}
+                          </span>
+                        </div>
+                        <div class="flex justify-between">
+                          <span class="text-slate-500">Price</span>
+                          <span class="font-bold text-slate-900">RM ${tour.adult_price_myr} <span class="text-xs font-normal text-slate-500">adult</span> / RM ${tour.child_price_myr} <span class="text-xs font-normal text-slate-500">child</span></span>
+                        </div>
+                        <div class="flex justify-between">
+                          <span class="text-slate-500">Seats Left</span>
+                          <span class="font-extrabold ${seatsLeft <= 4 ? 'text-amber-600' : 'text-emerald-600'}">${seatsLeft} of ${dep.capacity}</span>
+                        </div>
+                      </div>
+                    </div>
+
+                    <button
+                      onclick="openBookingModal('${dep.departure_id}', 'Online')"
+                      ${isSoldOut ? 'disabled' : ''}
+                      class="w-full py-3.5 px-5 rounded-2xl text-sm sm:text-base font-extrabold transition ${
+                        isSoldOut
+                          ? 'bg-slate-200 text-slate-500 cursor-not-allowed'
+                          : 'bg-sunset hover:bg-sunsethover text-white shadow-sm'
+                      }"
+                    >
+                      ${isSoldOut ? 'Full' : 'Book a Trip'}
+                    </button>
+                  </div>
+                `;
+              }).join('')}
+            </div>
+          </section>
+
+          <!-- Four Steps: Choose, Book, Pay, Board -->
+          <section class="bg-white rounded-3xl border border-slate-100 shadow-sm p-6 sm:p-8 space-y-5">
+            <h3 class="text-lg sm:text-xl font-extrabold text-slate-900 text-center">How It Works</h3>
+            <div class="grid grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-6">
+              <div class="bg-slate-50 rounded-2xl p-4 sm:p-5 text-center space-y-2">
+                <div class="w-10 h-10 rounded-full bg-navy text-white font-extrabold text-base flex items-center justify-center mx-auto">1</div>
+                <h4 class="text-base font-extrabold text-slate-900">Choose</h4>
+                <p class="text-xs sm:text-sm text-slate-600">Pick your date and low-tide boat trip.</p>
+              </div>
+              <div class="bg-slate-50 rounded-2xl p-4 sm:p-5 text-center space-y-2">
+                <div class="w-10 h-10 rounded-full bg-navy text-white font-extrabold text-base flex items-center justify-center mx-auto">2</div>
+                <h4 class="text-base font-extrabold text-slate-900">Book</h4>
+                <p class="text-xs sm:text-sm text-slate-600">Select adult and child seats in seconds.</p>
+              </div>
+              <div class="bg-slate-50 rounded-2xl p-4 sm:p-5 text-center space-y-2">
+                <div class="w-10 h-10 rounded-full bg-navy text-white font-extrabold text-base flex items-center justify-center mx-auto">3</div>
+                <h4 class="text-base font-extrabold text-slate-900">Pay</h4>
+                <p class="text-xs sm:text-sm text-slate-600">Finish quick payment to unlock your ticket.</p>
+              </div>
+              <div class="bg-slate-50 rounded-2xl p-4 sm:p-5 text-center space-y-2">
+                <div class="w-10 h-10 rounded-full bg-sunset text-white font-extrabold text-base flex items-center justify-center mx-auto">4</div>
+                <h4 class="text-base font-extrabold text-slate-900">Board</h4>
+                <p class="text-xs sm:text-sm text-slate-600">Show your QR ticket at the jetty gate.</p>
+              </div>
+            </div>
+          </section>
+        </div>
+      `;
+    }
+
+    function openBookingModal(departureId, channel = 'Online') {
+      const dep = getDepartureById(departureId);
+      if (!dep || dep.status === 'Cancelled') {
+        showToast('Trip cancelled. Cannot book.', 'error');
+        return;
+      }
+      const tour = getTourById(dep.tour_id);
+      const seatsLeft = getSeatsLeft(departureId);
+      const currentUser = getCurrentUser();
+      const tourists = appState.users.filter(u => u.role === 'Tourist');
+
+      const userSelectorHtml = channel === 'Front Desk'
+        ? `
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1.5">Guest Name</label>
+            <select id="bkUserId" class="w-full border border-slate-300 rounded-2xl px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-sunset">
+              ${tourists.map(t => `<option value="${t.user_id}">${escapeHtml(t.full_name)} (${escapeHtml(t.phone)})</option>`).join('')}
+            </select>
+          </div>
+        `
+        : `<input type="hidden" id="bkUserId" value="${currentUser.user_id}" />`;
+
+      openModal(`
+        <div class="p-6 sm:p-7 space-y-5">
+          <div class="flex items-start justify-between gap-3">
+            <div>
+              <span class="text-xs font-bold text-navy bg-sky-50 px-3 py-1 rounded-full">${escapeHtml(dep.departure_id)}</span>
+              <h3 class="text-xl font-extrabold text-slate-900 mt-2">${escapeHtml(tour.tour_name)}</h3>
+              <p class="text-sm text-slate-500 mt-0.5">${escapeHtml(dep.departure_date)} at ${escapeHtml(dep.departure_time)} • ${seatsLeft} seats left</p>
+            </div>
+            <button onclick="closeModal()" class="text-slate-400 hover:text-slate-700 text-2xl font-bold leading-none">&times;</button>
+          </div>
+
+          <form id="createBookingForm" class="space-y-4">
+            ${userSelectorHtml}
+
+            <div class="grid grid-cols-2 gap-3">
+              <div>
+                <label class="block text-xs font-bold text-slate-700 mb-1.5">Adults (RM ${tour.adult_price_myr})</label>
+                <input type="number" id="bkAdults" min="1" max="${seatsLeft}" value="1" required class="w-full border border-slate-300 rounded-2xl px-3.5 py-2.5 text-sm font-semibold focus:outline-none focus:ring-2 focus:ring-sunset" />
+              </div>
+              <div>
+                <label class="block text-xs font-bold text-slate-700 mb-1.5">Children (RM ${tour.child_price_myr})</label>
+                <input type="number" id="bkChildren" min="0" max="${Math.max(0, seatsLeft - 1)}" value="0" required class="w-full border border-slate-300 rounded-2xl px-3.5 py-2.5 text-sm font-semibold focus:outline-none focus:ring-2 focus:ring-sunset" />
+              </div>
+            </div>
+
+            <div>
+              <label class="block text-xs font-bold text-slate-700 mb-1.5">Note (Optional)</label>
+              <input type="text" id="bkNote" placeholder="e.g., Vegetarian snack, camera bag..." class="w-full border border-slate-300 rounded-2xl px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-sunset" />
+            </div>
+
+            <div class="bg-slate-50 rounded-2xl p-4 flex items-center justify-between">
+              <div>
+                <p class="text-xs text-slate-500">Total Price</p>
+                <p id="bkTotalPreview" class="text-2xl font-extrabold text-navy">RM ${tour.adult_price_myr}</p>
+              </div>
+              <div class="text-right text-xs text-slate-500">
+                <p id="bkPaxPreview" class="font-bold text-slate-700">1 Seat</p>
+                <p class="text-emerald-700 font-medium">No passport or card needed</p>
+              </div>
+            </div>
+
+            <div class="flex justify-end gap-2 pt-1">
+              <button type="button" onclick="closeModal()" class="px-4 py-3 rounded-2xl border border-slate-200 text-sm font-semibold text-slate-700 hover:bg-slate-50">Cancel</button>
+              <button type="submit" class="px-6 py-3 rounded-2xl bg-sunset hover:bg-sunsethover text-white text-sm font-extrabold shadow-sm">Save Booking</button>
+            </div>
+          </form>
+        </div>
+      `);
+
+      const adultsEl = document.getElementById('bkAdults');
+      const childrenEl = document.getElementById('bkChildren');
+      const updatePreview = () => {
+        const a = Math.max(0, parseInt(adultsEl.value || '0', 10));
+        const c = Math.max(0, parseInt(childrenEl.value || '0', 10));
+        const total = a * tour.adult_price_myr + c * tour.child_price_myr;
+        document.getElementById('bkTotalPreview').textContent = `RM ${total}`;
+        document.getElementById('bkPaxPreview').textContent = `${a + c} Seat(s)`;
+      };
+      adultsEl.addEventListener('input', updatePreview);
+      childrenEl.addEventListener('input', updatePreview);
+
+      document.getElementById('createBookingForm').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const targetUserId = document.getElementById('bkUserId').value;
+        const adults = parseInt(adultsEl.value || '0', 10);
+        const children = parseInt(childrenEl.value || '0', 10);
+        const pax = adults + children;
+        const currentSeatsLeft = getSeatsLeft(departureId);
+
+        if (pax <= 0) {
+          showToast('Pick at least 1 seat.', 'error');
+          return;
+        }
+        if (pax > currentSeatsLeft) {
+          showToast(`Only ${currentSeatsLeft} seat(s) left.`, 'error');
+          return;
+        }
+
+        const totalMyr = adults * tour.adult_price_myr + children * tour.child_price_myr;
+        const newBookingId = nextId('B', appState.bookings, 'booking_id');
+        const note = document.getElementById('bkNote').value.trim() || (channel === 'Front Desk' ? 'Front desk walk-in' : 'Online booking');
+
+        appState.bookings.unshift({
+          booking_id: newBookingId,
+          user_id: targetUserId,
+          departure_id: departureId,
+          booking_channel: channel,
+          adults,
+          children,
+          total_myr: totalMyr,
+          payment_status: 'Pending',
+          booking_status: 'Pending Payment',
+          created_at: formatNowTimestamp(),
+          special_note: note
+        });
+
+        const remainingAfter = getSeatsLeft(departureId);
+        if (remainingAfter <= 4 && dep.status === 'Open') {
+          dep.status = 'Limited';
+        }
+
+        saveState();
+        closeModal();
+        if (getCurrentUser().role === 'Tourist') {
+          activeTab = 't_bookings';
+        } else {
+          activeTab = 'fd_bookings';
+        }
+        renderAll();
+        showToast(`Booking ${newBookingId} saved. Pay now to get your ticket.`, 'success');
+      });
+    }
+
+    function renderTouristBookings(user) {
+      const myBookings = appState.bookings.filter(b => b.user_id === user.user_id);
+
+      return `
+        <div class="space-y-6">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <p class="text-sm sm:text-base font-medium text-slate-600">View your bookings, pay to get your QR ticket, or request money back.</p>
+            <button onclick="switchTab('t_explore')" class="px-5 py-3 rounded-2xl bg-sunset hover:bg-sunsethover text-white text-sm font-extrabold self-start sm:self-auto shadow-sm">
+              Book a Trip
+            </button>
+          </div>
+
+          ${myBookings.length === 0 ? `
+            <div class="bg-white rounded-3xl border border-slate-100 p-8 text-center text-slate-500">
+              No bookings yet. Tap "Book a Trip" to start.
+            </div>
+          ` : `
+            <div class="space-y-4">
+              ${myBookings.map(b => {
+                const dep = getDepartureById(b.departure_id);
+                const tour = dep ? getTourById(dep.tour_id) : null;
+                const ticket = getTicketByBookingId(b.booking_id);
+                const refund = appState.refunds.find(r => r.booking_id === b.booking_id);
+                const canPay = b.payment_status === 'Pending' && !['Cancelled', 'Cancelled by Operator'].includes(b.booking_status);
+                const canCancel = ['Confirmed', 'Pending Payment'].includes(b.booking_status);
+
+                return `
+                  <div class="bg-white rounded-3xl border border-slate-100 p-6 shadow-sm flex flex-col lg:flex-row lg:items-center justify-between gap-5">
+                    <div class="space-y-2.5">
+                      <div class="flex flex-wrap items-center gap-2">
+                        <span class="font-extrabold text-xs text-navy bg-sky-50 px-3 py-1 rounded-full">${escapeHtml(b.booking_id)}</span>
+                        ${statusBadge(b.booking_status)}
+                        ${statusBadge(b.payment_status)}
+                      </div>
+
+                      <h3 class="text-lg font-extrabold text-slate-900">${escapeHtml(tour ? tour.tour_name : b.departure_id)}</h3>
+                      <p class="text-sm text-slate-600">
+                        ${dep ? `${escapeHtml(dep.departure_date)} at ${escapeHtml(dep.departure_time)} ${Number(dep.delay_mins) > 0 ? `<span class="text-amber-700 font-bold">(Delayed +${dep.delay_mins}m &rarr; ${formatDelayedTime(dep.departure_time, dep.delay_mins)})</span>` : ''}` : ''}
+                      </p>
+                      <p class="text-sm text-slate-600">
+                        <strong>${b.adults} Adult, ${b.children} Child</strong> • Total: <strong class="text-slate-900">RM ${b.total_myr}</strong>
+                      </p>
+
+                      ${refund ? `
+                        <div class="mt-2 p-3 rounded-2xl bg-amber-50 text-xs sm:text-sm text-amber-900 font-medium">
+                          Money back (${escapeHtml(refund.refund_status)}): <strong>RM ${refund.refund_amount_myr}</strong> (${escapeHtml(refund.policy_tier)})
+                        </div>
+                      ` : ''}
+                    </div>
+
+                    <div class="flex flex-wrap items-center gap-2.5 shrink-0">
+                      ${canPay ? `
+                        <button onclick="openDemoPaymentModal('${b.booking_id}')" class="px-5 py-3 rounded-2xl bg-sunset hover:bg-sunsethover text-white text-sm font-extrabold shadow-sm">
+                          Pay RM ${b.total_myr}
+                        </button>
+                      ` : ''}
+
+                      ${ticket && b.payment_status === 'Paid' ? `
+                        <button onclick="switchTab('t_tickets')" class="px-5 py-3 rounded-2xl bg-navy hover:bg-navydark text-white text-sm font-bold">
+                          My Tickets
+                        </button>
+                      ` : ''}
+
+                      ${canCancel ? `
+                        <button onclick="openCancelBookingModal('${b.booking_id}', false)" class="px-4 py-3 rounded-2xl border border-rose-200 text-rose-700 hover:bg-rose-50 text-sm font-bold">
+                          Cancel Trip
+                        </button>
+                      ` : ''}
+                    </div>
+                  </div>
+                `;
+              }).join('')}
+            </div>
+          `}
+        </div>
+      `;
+    }
+
+    function openDemoPaymentModal(bookingId) {
+      const booking = getBookingById(bookingId);
+      if (!booking) return;
+
+      openModal(`
+        <div class="p-6 sm:p-7 space-y-5">
+          <div class="flex items-start justify-between">
+            <div>
+              <span class="text-xs font-bold text-emerald-800 bg-emerald-100 px-3 py-1 rounded-full">Demo Payment</span>
+              <h3 class="text-xl font-extrabold text-slate-900 mt-2">Pay for ${escapeHtml(booking.booking_id)}</h3>
+            </div>
+            <button onclick="closeModal()" class="text-slate-400 hover:text-slate-700 text-2xl font-bold leading-none">&times;</button>
+          </div>
+
+          <div class="bg-slate-50 rounded-2xl p-4 flex items-center justify-between">
+            <span class="text-sm text-slate-600">Amount to Pay</span>
+            <span class="text-2xl font-extrabold text-navy">RM ${booking.total_myr}</span>
+          </div>
+
+          <form id="demoPayForm" class="space-y-4">
+            <div>
+              <label class="block text-xs font-bold text-slate-700 mb-1.5">Payment Method (Demo)</label>
+              <select id="payMethodSelect" class="w-full border border-slate-300 rounded-2xl px-3.5 py-3 text-sm font-medium focus:outline-none focus:ring-2 focus:ring-sunset">
+                <option value="FPX Online Banking (Demo)">Online Banking (Demo)</option>
+                <option value="E-Wallet (Demo)">E-Wallet (Demo)</option>
+                <option value="Card Gateway (Demo)">Simulated Gateway (No Card Stored)</option>
+                ${getCurrentUser().role === 'Front Desk Staff' ? '<option value="Cash at Jetty Counter (Demo)">Cash at Jetty</option>' : ''}
+              </select>
+            </div>
+
+            <div class="flex justify-end gap-2 pt-1">
+              <button type="button" onclick="closeModal()" class="px-4 py-3 rounded-2xl border border-slate-200 text-sm font-semibold text-slate-700 hover:bg-slate-50">Cancel</button>
+              <button type="submit" class="px-6 py-3 rounded-2xl bg-sunset hover:bg-sunsethover text-white text-sm font-extrabold shadow-sm">Confirm Payment</button>
+            </div>
+          </form>
+        </div>
+      `);
+
+      document.getElementById('demoPayForm').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const method = document.getElementById('payMethodSelect').value;
+        booking.payment_status = 'Paid';
+        booking.booking_status = 'Confirmed';
+
+        const newPayId = nextId('P', appState.payments, 'payment_id');
+        const dateStamp = appState.simNow.slice(0, 10).replace(/-/g, '');
+        appState.payments.unshift({
+          payment_id: newPayId,
+          booking_id: booking.booking_id,
+          method,
+          amount_myr: booking.total_myr,
+          payment_status: 'Success',
+          transaction_ref: `SIM${dateStamp}${newPayId.replace('P-', '')}`,
+          paid_at: formatNowTimestamp()
+        });
+
+        let ticket = getTicketByBookingId(booking.booking_id);
+        if (!ticket && booking.payment_status === 'Paid') {
+          const newTkId = nextId('TK', appState.tickets, 'ticket_id');
+          const pax = Number(booking.adults) + Number(booking.children);
+          const cleanBk = booking.booking_id.replace('-', '');
+          const dep = getDepartureById(booking.departure_id);
+          const depDateClean = dep ? dep.departure_date.replace(/-/g, '') : dateStamp;
+          ticket = {
+            ticket_id: newTkId,
+            booking_id: booking.booking_id,
+            qr_code: `SM-${cleanBk}-${depDateClean}-${newTkId.replace('TK-', 'T')}`,
+            participant_count: pax,
+            ticket_status: 'Valid',
+            checked_in_at: '',
+            checked_in_by: ''
+          };
+          appState.tickets.unshift(ticket);
+        }
+
+        saveState();
+        closeModal();
+        if (getCurrentUser().role === 'Tourist') {
+          activeTab = 't_tickets';
+        }
+        renderAll();
+        showToast(`Paid! Ticket ${ticket.ticket_id} is ready.`, 'success');
+      });
+    }
+
+    function openCancelBookingModal(bookingId, isOperatorCancel = false) {
+      const booking = getBookingById(bookingId);
+      if (!booking) return;
+      const policy = evaluateRefundPolicy(booking, isOperatorCancel);
+      const isPaid = booking.payment_status === 'Paid';
+
+      openModal(`
+        <div class="p-6 sm:p-7 space-y-5">
+          <div class="flex items-start justify-between">
+            <div>
+              <span class="text-xs font-bold text-rose-800 bg-rose-100 px-3 py-1 rounded-full">Cancel Trip</span>
+              <h3 class="text-xl font-extrabold text-slate-900 mt-2">Cancel ${escapeHtml(booking.booking_id)}?</h3>
+            </div>
+            <button onclick="closeModal()" class="text-slate-400 hover:text-slate-700 text-2xl font-bold leading-none">&times;</button>
+          </div>
+
+          <div class="bg-slate-50 rounded-2xl p-4 space-y-2 text-sm">
+            <div class="flex justify-between">
+              <span class="text-slate-500">Payment</span>
+              <span class="font-bold">${escapeHtml(booking.payment_status)} (RM ${booking.total_myr})</span>
+            </div>
+            ${isPaid ? `
+              <div class="flex justify-between">
+                <span class="text-slate-500">Money Back Rule</span>
+                <span class="font-bold text-navy">${escapeHtml(policy.tier)}</span>
+              </div>
+              <div class="flex justify-between">
+                <span class="text-slate-500">Money Back Amount</span>
+                <span class="font-extrabold text-emerald-700">RM ${policy.amount}</span>
+              </div>
+              <p class="text-xs text-slate-500 pt-1">${escapeHtml(policy.explanation)}</p>
+            ` : `
+              <p class="text-xs text-slate-600">Unpaid booking. Seats will be freed with no charge.</p>
+            `}
+          </div>
+
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1.5">Reason</label>
+            <input type="text" id="cancelReasonInput" value="${isOperatorCancel ? 'Operator cancelled trip' : 'Change of plans'}" class="w-full border border-slate-300 rounded-2xl px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-rose-500" />
+          </div>
+
+          <div class="flex justify-end gap-2">
+            <button type="button" onclick="closeModal()" class="px-4 py-3 rounded-2xl border border-slate-200 text-sm font-semibold text-slate-700 hover:bg-slate-50">Keep Trip</button>
+            <button type="button" id="confirmCancelBtn" class="px-5 py-3 rounded-2xl bg-rose-600 hover:bg-rose-700 text-white text-sm font-extrabold">Confirm Cancel</button>
+          </div>
+        </div>
+      `);
+
+      document.getElementById('confirmCancelBtn').addEventListener('click', () => {
+        const reason = document.getElementById('cancelReasonInput').value.trim() || 'Trip cancelled';
+        booking.booking_status = isOperatorCancel ? 'Cancelled by Operator' : 'Cancelled';
+
+        const ticket = getTicketByBookingId(booking.booking_id);
+        if (ticket && ticket.ticket_status === 'Valid') {
+          ticket.ticket_status = 'Cancelled';
+        }
+
+        if (isPaid) {
+          booking.payment_status = policy.amount > 0 ? 'Refund Pending' : 'Paid';
+          const existingRefund = appState.refunds.find(r => r.booking_id === booking.booking_id);
+          if (!existingRefund) {
+            appState.refunds.unshift({
+              refund_id: nextId('R', appState.refunds, 'refund_id'),
+              booking_id: booking.booking_id,
+              requested_by: getCurrentUser().user_id,
+              reason,
+              policy_tier: policy.tier,
+              refund_percent: policy.percent,
+              refund_amount_myr: policy.amount,
+              refund_status: policy.amount > 0 ? 'Pending' : 'Rejected',
+              approved_by: policy.amount > 0 ? '' : 'Auto (0%)',
+              updated_at: formatNowTimestamp()
+            });
+          }
+        }
+
+        saveState();
+        closeModal();
+        renderAll();
+        showToast(
+          isPaid
+            ? `Trip cancelled. Money back request: RM ${policy.amount}.`
+            : `Trip cancelled.`,
+          'warning'
+        );
+      });
+    }
+
+    function renderTouristTickets(user) {
+      const myPaidBookings = appState.bookings.filter(
+        b => b.user_id === user.user_id && (b.payment_status === 'Paid' || b.payment_status === 'Refund Pending' || b.payment_status === 'Refunded')
+      );
+      const myBookingIds = myPaidBookings.map(b => b.booking_id);
+      const myTickets = appState.tickets.filter(t => myBookingIds.includes(t.booking_id));
+
+      return `
+        <div class="space-y-6">
+          <p class="text-sm sm:text-base font-medium text-slate-600">Show your QR ticket at the Kuala Selangor jetty gate to board your boat.</p>
+
+          ${myTickets.length === 0 ? `
+            <div class="bg-white rounded-3xl border border-slate-100 p-8 text-center text-slate-500">
+              No tickets yet. Pay for a booking first to get your QR ticket.
+            </div>
+          ` : `
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+              ${myTickets.map(tk => {
+                const booking = getBookingById(tk.booking_id);
+                const dep = booking ? getDepartureById(booking.departure_id) : null;
+                const tour = dep ? getTourById(dep.tour_id) : null;
+                return `
+                  <div class="bg-white rounded-3xl border border-slate-100 shadow-sm overflow-hidden flex flex-col sm:flex-row">
+                    <div class="p-6 bg-slate-50 flex flex-col items-center justify-center gap-2 shrink-0">
+                      ${generateQrSvg(tk.qr_code, 144)}
+                      <span class="font-mono text-xs font-extrabold text-navy">${escapeHtml(tk.qr_code)}</span>
+                    </div>
+                    <div class="p-6 flex-1 flex flex-col justify-between space-y-4">
+                      <div>
+                        <div class="flex items-center justify-between gap-2">
+                          <span class="text-xs font-bold text-slate-500">${escapeHtml(tk.ticket_id)} • ${escapeHtml(tk.booking_id)}</span>
+                          ${statusBadge(tk.ticket_status)}
+                        </div>
+                        <h3 class="text-lg font-extrabold text-slate-900 mt-2">${escapeHtml(tour ? tour.tour_name : '')}</h3>
+                        <p class="text-sm text-slate-600 mt-1">
+                          ${dep ? `${escapeHtml(dep.departure_date)} at ${escapeHtml(dep.departure_time)} ${Number(dep.delay_mins) > 0 ? `(Delayed +${dep.delay_mins}m &rarr; ${formatDelayedTime(dep.departure_time, dep.delay_mins)})` : ''}` : ''}
+                        </p>
+                        <p class="text-xs text-slate-500 mt-0.5">${dep ? escapeHtml(dep.boat_name) : ''} • ${escapeHtml(tour ? tour.jetty_location : 'Jetty')}</p>
+                      </div>
+
+                      <div class="pt-3 border-t border-slate-100 flex items-center justify-between text-xs sm:text-sm">
+                        <span class="font-extrabold text-slate-900">${tk.participant_count} Seat(s)</span>
+                        ${tk.checked_in_at ? `<span class="text-sky-800 font-bold">Boarded ${escapeHtml(tk.checked_in_at)}</span>` : `<span class="text-emerald-700 font-semibold">Ready to board</span>`}
+                      </div>
+                    </div>
+                  </div>
+                `;
+              }).join('')}
+            </div>
+          `}
+        </div>
+      `;
+    }
+
+    function renderTouristAlertsAndFeedback(user) {
+      const myBookings = appState.bookings.filter(b => b.user_id === user.user_id);
+      const myDepartureIds = myBookings.map(b => b.departure_id);
+      const relevantAlerts = appState.alerts.filter(
+        a => a.alert_status === 'Approved' && (!a.departure_id || a.departure_id === 'ALL' || myDepartureIds.includes(a.departure_id))
+      );
+      const completedBookings = myBookings.filter(b => b.booking_status === 'Completed');
+
+      return `
+        <div class="space-y-6">
+          <p class="text-sm sm:text-base font-medium text-slate-600">Read trip updates and share feedback after your trip is completed.</p>
+
+          <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+            <!-- Alerts -->
+            <div class="space-y-4">
+              <h3 class="text-lg font-extrabold text-slate-900">Trip Alerts</h3>
+
+              ${relevantAlerts.length === 0 ? `
+                <div class="bg-white rounded-3xl border border-slate-100 p-6 text-sm text-slate-500">No alerts right now.</div>
+              ` : relevantAlerts.map(a => `
+                <div class="bg-white rounded-3xl border border-slate-100 p-5 shadow-sm space-y-2">
+                  <div class="flex items-center justify-between gap-2">
+                    <span class="text-xs font-bold px-3 py-1 rounded-full ${a.alert_type.includes('Cancel') ? 'bg-rose-100 text-rose-800' : 'bg-sky-50 text-navy'}">
+                      ${escapeHtml(a.alert_type)}
+                    </span>
+                    <span class="text-xs text-slate-400">${escapeHtml(a.sent_at)}</span>
+                  </div>
+                  <p class="text-sm text-slate-800 leading-relaxed">${escapeHtml(a.message)}</p>
+                </div>
+              `).join('')}
+            </div>
+
+            <!-- Feedback -->
+            <div class="space-y-4">
+              <h3 class="text-lg font-extrabold text-slate-900">Trip Feedback</h3>
+
+              ${completedBookings.length === 0 ? `
+                <div class="bg-white rounded-3xl border border-slate-100 p-6 text-sm text-slate-500">
+                  Feedback opens once you have a Completed trip.
+                </div>
+              ` : completedBookings.map(b => {
+                const dep = getDepartureById(b.departure_id);
+                const tour = dep ? getTourById(dep.tour_id) : null;
+                const existingFb = appState.feedback.find(f => f.booking_id === b.booking_id && f.user_id === user.user_id);
+
+                return `
+                  <div class="bg-white rounded-3xl border border-slate-100 p-6 shadow-sm space-y-3">
+                    <div class="flex items-center justify-between">
+                      <div>
+                        <span class="text-xs font-bold text-indigo-800 bg-indigo-100 px-3 py-1 rounded-full">${escapeHtml(b.booking_id)} • Completed</span>
+                        <h4 class="text-base font-extrabold text-slate-900 mt-2">${escapeHtml(tour ? tour.tour_name : b.departure_id)}</h4>
+                      </div>
+                      <span class="text-xs text-slate-500">${dep ? escapeHtml(dep.departure_date) : ''}</span>
+                    </div>
+
+                    ${existingFb ? `
+                      <div class="bg-emerald-50 rounded-2xl p-4 space-y-1">
+                        <div class="text-xs font-extrabold text-emerald-900">Rating: ${existingFb.rating}/5</div>
+                        <p class="text-sm text-slate-700">"${escapeHtml(existingFb.comment)}"</p>
+                      </div>
+                    ` : `
+                      <form onsubmit="submitFeedback(event, '${b.booking_id}')" class="space-y-3 pt-1">
+                        <div>
+                          <label class="block text-xs font-bold text-slate-700 mb-1">Rating</label>
+                          <select id="fbRating_${b.booking_id}" class="w-full border border-slate-300 rounded-2xl px-3.5 py-2.5 text-sm">
+                            <option value="5">5 - Great</option>
+                            <option value="4">4 - Good</option>
+                            <option value="3">3 - Okay</option>
+                            <option value="2">2 - Fair</option>
+                            <option value="1">1 - Poor</option>
+                          </select>
+                        </div>
+                        <div>
+                          <label class="block text-xs font-bold text-slate-700 mb-1">Comment</label>
+                          <textarea id="fbComment_${b.booking_id}" rows="2" required placeholder="How was your trip?" class="w-full border border-slate-300 rounded-2xl px-3.5 py-2.5 text-sm"></textarea>
+                        </div>
+                        <button type="submit" class="px-5 py-3 rounded-2xl bg-sunset hover:bg-sunsethover text-white text-sm font-extrabold">Send Feedback</button>
+                      </form>
+                    `}
+                  </div>
+                `;
+              }).join('')}
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function submitFeedback(e, bookingId) {
+      e.preventDefault();
+      const user = getCurrentUser();
+      const booking = getBookingById(bookingId);
+      if (!booking || booking.booking_status !== 'Completed') {
+        showToast('Feedback is only for completed trips.', 'error');
+        return;
+      }
+      const rating = parseInt(document.getElementById(`fbRating_${bookingId}`).value, 10);
+      const comment = document.getElementById(`fbComment_${bookingId}`).value.trim();
+      if (!comment) return;
+
+      appState.feedback.unshift({
+        feedback_id: nextId('F', appState.feedback, 'feedback_id'),
+        booking_id: bookingId,
+        user_id: user.user_id,
+        rating,
+        comment,
+        submitted_at: formatNowTimestamp()
+      });
+      saveState();
+      renderAll();
+      showToast('Feedback sent. Thank you!', 'success');
+    }
+
+    /**
+     * ============================================================================
+     * FRONT DESK STAFF VIEWS
+     * ============================================================================
+     */
+    function renderFrontDeskBookings() {
+      return `
+        <div class="space-y-6">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <p class="text-sm sm:text-base font-medium text-slate-600">Manage guest bookings, take counter payments, or request money back.</p>
+            <button onclick="switchTab('fd_walkin')" class="px-5 py-3 rounded-2xl bg-sunset hover:bg-sunsethover text-white text-sm font-extrabold self-start sm:self-auto shadow-sm">
+              New Walk-In Booking
+            </button>
+          </div>
+
+          <div class="space-y-4">
+            ${appState.bookings.map(b => {
+              const visitor = getUserById(b.user_id);
+              const dep = getDepartureById(b.departure_id);
+              const hasRefund = appState.refunds.some(r => r.booking_id === b.booking_id);
+              const canSettle = b.payment_status === 'Pending' && !['Cancelled', 'Cancelled by Operator'].includes(b.booking_status);
+              const canRaiseRefund = b.payment_status === 'Paid' && !hasRefund && !['Cancelled', 'Cancelled by Operator', 'Refunded'].includes(b.booking_status);
+
+              return `
+                <div class="bg-white rounded-3xl border border-slate-100 p-5 sm:p-6 shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                  <div class="space-y-1.5">
+                    <div class="flex flex-wrap items-center gap-2">
+                      <span class="font-extrabold text-xs text-navy bg-sky-50 px-3 py-1 rounded-full">${escapeHtml(b.booking_id)}</span>
+                      ${statusBadge(b.booking_status)}
+                      ${statusBadge(b.payment_status)}
+                    </div>
+                    <h3 class="text-base sm:text-lg font-extrabold text-slate-900">
+                      ${escapeHtml(visitor ? visitor.full_name : b.user_id)} • <span class="text-navy">RM ${b.total_myr}</span>
+                    </h3>
+                    <p class="text-xs sm:text-sm text-slate-600">
+                      Trip <strong>${escapeHtml(b.departure_id)}</strong> (${dep ? `${escapeHtml(dep.departure_date)} ${escapeHtml(dep.departure_time)}` : ''}) • ${b.adults} Adult, ${b.children} Child
+                    </p>
+                  </div>
+
+                  <div class="shrink-0">
+                    ${canSettle ? `
+                      <button onclick="openDemoPaymentModal('${b.booking_id}')" class="w-full sm:w-auto px-5 py-3 rounded-2xl bg-sunset hover:bg-sunsethover text-white text-sm font-extrabold shadow-sm">
+                        Take Payment
+                      </button>
+                    ` : canRaiseRefund ? `
+                      <button onclick="openFrontDeskRefundModal('${b.booking_id}')" class="w-full sm:w-auto px-5 py-3 rounded-2xl bg-navy hover:bg-navydark text-white text-sm font-bold">
+                        Request Money Back
+                      </button>
+                    ` : hasRefund ? `
+                      <span class="text-xs font-bold text-amber-700 bg-amber-50 px-3 py-2 rounded-xl inline-block">Waiting for Admin</span>
+                    ` : `
+                      <span class="text-xs text-slate-400">No action needed</span>
+                    `}
+                  </div>
+                </div>
+              `;
+            }).join('')}
+          </div>
+        </div>
+      `;
+    }
+
+    function openFrontDeskRefundModal(bookingId) {
+      const booking = getBookingById(bookingId);
+      if (!booking) return;
+      const policy = evaluateRefundPolicy(booking, booking.booking_status === 'Cancelled by Operator');
+
+      openModal(`
+        <div class="p-6 sm:p-7 space-y-5">
+          <div class="flex items-start justify-between">
+            <div>
+              <span class="text-xs font-bold text-amber-800 bg-amber-100 px-3 py-1 rounded-full">Money Back Request</span>
+              <h3 class="text-xl font-extrabold text-slate-900 mt-2">Cancel ${escapeHtml(booking.booking_id)}?</h3>
+            </div>
+            <button onclick="closeModal()" class="text-slate-400 hover:text-slate-700 text-2xl font-bold leading-none">&times;</button>
+          </div>
+
+          <div class="bg-slate-50 rounded-2xl p-4 space-y-2 text-sm">
+            <div class="flex justify-between">
+              <span class="text-slate-500">Paid</span>
+              <span class="font-bold">RM ${booking.total_myr}</span>
+            </div>
+            <div class="flex justify-between">
+              <span class="text-slate-500">Rule</span>
+              <span class="font-bold text-navy">${escapeHtml(policy.tier)}</span>
+            </div>
+            <div class="flex justify-between">
+              <span class="text-slate-500">Money Back</span>
+              <span class="font-extrabold text-emerald-700">RM ${policy.amount}</span>
+            </div>
+            <p class="text-xs text-slate-500 pt-1">Booking stays active until Admin approves.</p>
+          </div>
+
+          <form id="fdRefundForm" class="space-y-4">
+            <div>
+              <label class="block text-xs font-bold text-slate-700 mb-1.5">Reason</label>
+              <input type="text" id="fdRefundReason" required placeholder="e.g., Guest asked to cancel at counter" class="w-full border border-slate-300 rounded-2xl px-3.5 py-2.5 text-sm" />
+            </div>
+
+            <div class="flex justify-end gap-2">
+              <button type="button" onclick="closeModal()" class="px-4 py-3 rounded-2xl border border-slate-200 text-sm font-semibold text-slate-700">Back</button>
+              <button type="submit" class="px-6 py-3 rounded-2xl bg-sunset hover:bg-sunsethover text-white text-sm font-extrabold">Submit Request</button>
+            </div>
+          </form>
+        </div>
+      `);
+
+      document.getElementById('fdRefundForm').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const reason = document.getElementById('fdRefundReason').value.trim();
+        if (!reason) return;
+
+        appState.refunds.unshift({
+          refund_id: nextId('R', appState.refunds, 'refund_id'),
+          booking_id: booking.booking_id,
+          requested_by: getCurrentUser().user_id,
+          reason,
+          policy_tier: policy.tier,
+          refund_percent: policy.percent,
+          refund_amount_myr: policy.amount,
+          refund_status: 'Pending',
+          approved_by: '',
+          updated_at: formatNowTimestamp()
+        });
+
+        saveState();
+        closeModal();
+        activeTab = 'fd_refunds';
+        renderAll();
+        showToast(`Money back request sent to Admin for ${booking.booking_id}.`, 'success');
+      });
+    }
+
+    function renderFrontDeskWalkIn() {
+      const bookable = appState.departures.filter(d => d.status !== 'Cancelled' && d.status !== 'Completed');
+      return `
+        <div class="space-y-6">
+          <p class="text-sm sm:text-base font-medium text-slate-600">Select an open boat trip to book a walk-in guest at the jetty.</p>
+          <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+            ${bookable.map(dep => {
+              const tour = getTourById(dep.tour_id);
+              const seatsLeft = getSeatsLeft(dep.departure_id);
+              return `
+                <div class="bg-white rounded-3xl border border-slate-100 p-6 shadow-sm flex flex-col justify-between gap-5">
+                  <div class="space-y-2.5">
+                    <div class="flex justify-between items-center">
+                      <span class="font-extrabold text-xs text-navy bg-sky-50 px-3 py-1 rounded-full">${escapeHtml(dep.departure_id)}</span>
+                      ${statusBadge(dep.status)}
+                    </div>
+                    <h3 class="text-lg font-extrabold text-slate-900">${escapeHtml(tour ? tour.tour_name : '')}</h3>
+                    <p class="text-sm text-slate-600">${escapeHtml(dep.departure_date)} at ${escapeHtml(dep.departure_time)}</p>
+                    <p class="text-2xl font-extrabold text-emerald-600">${seatsLeft} <span class="text-xs font-semibold text-slate-500">seats left</span></p>
+                  </div>
+                  <button
+                    onclick="openBookingModal('${dep.departure_id}', 'Front Desk')"
+                    ${seatsLeft <= 0 ? 'disabled' : ''}
+                    class="w-full py-3.5 rounded-2xl text-sm font-extrabold ${seatsLeft <= 0 ? 'bg-slate-200 text-slate-500 cursor-not-allowed' : 'bg-sunset hover:bg-sunsethover text-white shadow-sm'}"
+                  >
+                    ${seatsLeft <= 0 ? 'Full' : 'Book Walk-In'}
+                  </button>
+                </div>
+              `;
+            }).join('')}
+          </div>
+        </div>
+      `;
+    }
+
+    function renderRefundLedger(isAdmin = false) {
+      return `
+        <div class="space-y-6">
+          <p class="text-sm sm:text-base font-medium text-slate-600">
+            ${isAdmin ? 'Approve or reject money back requests based on the 72h / 24h rules.' : 'Track money back requests sent to Admin.'}
+          </p>
+
+          <div class="space-y-4">
+            ${appState.refunds.map(r => {
+              const booking = getBookingById(r.booking_id);
+              const visitor = booking ? getUserById(booking.user_id) : null;
+              const isPending = r.refund_status === 'Pending' || r.refund_status === 'Pending Approval';
+
+              return `
+                <div class="bg-white rounded-3xl border border-slate-100 p-5 sm:p-6 shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                  <div class="space-y-1.5">
+                    <div class="flex flex-wrap items-center gap-2">
+                      <span class="font-extrabold text-xs text-navy bg-sky-50 px-3 py-1 rounded-full">${escapeHtml(r.refund_id)} • ${escapeHtml(r.booking_id)}</span>
+                      ${statusBadge(r.refund_status)}
+                      <span class="text-xs font-bold text-slate-600">${escapeHtml(r.policy_tier)}</span>
+                    </div>
+                    <h3 class="text-lg font-extrabold text-slate-900">
+                      ${escapeHtml(visitor ? visitor.full_name : '')} • <span class="text-emerald-700">RM ${r.refund_amount_myr}</span>
+                    </h3>
+                    <p class="text-xs sm:text-sm text-slate-600">${escapeHtml(r.reason)}</p>
+                  </div>
+
+                  ${isAdmin ? `
+                    <div class="flex items-center gap-2 shrink-0">
+                      ${isPending ? `
+                        <button onclick="processRefundDecision('${r.refund_id}', 'Approved')" class="px-5 py-3 rounded-2xl bg-sunset hover:bg-sunsethover text-white text-sm font-extrabold shadow-sm">
+                          Approve RM ${r.refund_amount_myr}
+                        </button>
+                        <button onclick="processRefundDecision('${r.refund_id}', 'Rejected')" class="px-4 py-3 rounded-2xl border border-slate-200 hover:bg-slate-50 text-slate-700 text-sm font-bold">
+                          Reject
+                        </button>
+                      ` : `<span class="text-xs font-semibold text-slate-400">Done</span>`}
+                    </div>
+                  ` : ''}
+                </div>
+              `;
+            }).join('')}
+          </div>
+        </div>
+      `;
+    }
+
+    function processRefundDecision(refundId, decision) {
+      const refund = appState.refunds.find(r => r.refund_id === refundId);
+      if (!refund) return;
+      const admin = getCurrentUser();
+      refund.refund_status = decision;
+      refund.approved_by = admin.user_id;
+      refund.updated_at = formatNowTimestamp();
+
+      const booking = getBookingById(refund.booking_id);
+      if (booking) {
+        if (decision === 'Approved') {
+          booking.booking_status = refund.policy_tier === '100% Operator Cancel' ? 'Cancelled by Operator' : 'Cancelled';
+          booking.payment_status = refund.refund_amount_myr > 0 ? 'Refunded' : 'Paid';
+          const ticket = getTicketByBookingId(booking.booking_id);
+          if (ticket && ticket.ticket_status === 'Valid') {
+            ticket.ticket_status = 'Cancelled';
+          }
+        } else {
+          if (booking.booking_status !== 'Cancelled by Operator') {
+            booking.booking_status = 'Confirmed';
+          }
+          booking.payment_status = 'Paid';
+        }
+      }
+
+      saveState();
+      renderAll();
+      showToast(`Money back ${decision.toLowerCase()}.`, decision === 'Approved' ? 'success' : 'warning');
+    }
+
+    /**
+     * ============================================================================
+     * BOAT OPERATOR VIEWS
+     * ============================================================================
+     */
+    let qrVideoStream = null;
+    let qrScanRafId = null;
+    let qrCameraRunning = false;
+    let qrCameraFailed = false;
+    let qrScannedCode = '';
+
+    function stopQrScanner() {
+      qrCameraRunning = false;
+      if (qrScanRafId) {
+        cancelAnimationFrame(qrScanRafId);
+        qrScanRafId = null;
+      }
+      if (qrVideoStream) {
+        qrVideoStream.getTracks().forEach(track => track.stop());
+        qrVideoStream = null;
+      }
+      const video = document.getElementById('qrScannerVideo');
+      if (video) {
+        video.srcObject = null;
+      }
+    }
+
+    function renderScanResultCard(codeStr) {
+      appState = loadState();
+      const rawCode = String(codeStr || '').trim().toUpperCase();
+      if (!rawCode) return '';
+
+      const cleanCode = rawCode.replace(/[\u2010-\u2015\u2212]/g, '-').replace(/[^A-Z0-9-]/g, '');
+
+      let ticket = appState.tickets.find(t => {
+        const tQr = String(t.qr_code || '').trim().toUpperCase().replace(/[^A-Z0-9-]/g, '');
+        const tId = String(t.ticket_id || '').trim().toUpperCase().replace(/[^A-Z0-9-]/g, '');
+        return tQr === cleanCode || tId === cleanCode;
+      });
+
+      // Recognize the 4 static valid demo QR codes even if scanned from another device
+      const staticDemoCodes = {
+        'SM-DEMO-VALID-01': { departure_id: 'D-201', booking_id: 'B-901', ticket_id: 'TK-901' },
+        'SM-DEMO-VALID-02': { departure_id: 'D-202', booking_id: 'B-902', ticket_id: 'TK-902' },
+        'SM-DEMO-VALID-03': { departure_id: 'D-203', booking_id: 'B-903', ticket_id: 'TK-903' },
+        'SM-DEMO-VALID-04': { departure_id: 'D-205', booking_id: 'B-904', ticket_id: 'TK-904' }
+      };
+
+      if (!ticket && staticDemoCodes[cleanCode]) {
+        const meta = staticDemoCodes[cleanCode];
+        const demoTourist = appState.users.find(u => u.role === 'Tourist' && !SEED_DATA.users.some(su => su.user_id === u.user_id)) || appState.users[0];
+        if (!getBookingById(meta.booking_id)) {
+          appState.bookings.unshift({
+            booking_id: meta.booking_id,
+            user_id: demoTourist.user_id,
+            departure_id: meta.departure_id,
+            booking_channel: 'Online',
+            adults: 1,
+            children: 0,
+            total_myr: 95,
+            payment_status: 'Paid',
+            booking_status: 'Confirmed',
+            created_at: formatNowTimestamp(),
+            special_note: 'Static demo QR pass'
+          });
+        }
+        ticket = {
+          ticket_id: meta.ticket_id,
+          booking_id: meta.booking_id,
+          qr_code: cleanCode,
+          participant_count: 1,
+          ticket_status: 'Valid',
+          checked_in_at: '',
+          checked_in_by: ''
+        };
+        appState.tickets.unshift(ticket);
+        saveState();
+      }
+
+      // Support scanning a newly created ticket QR from a second device camera (separate localStorage)
+      if (!ticket) {
+        const generatedMatch = cleanCode.match(/^SM-B(\d+)-(\d{8})-T(\d+)$/);
+        if (generatedMatch) {
+          const bkId = `B-${generatedMatch[1]}`;
+          const tkId = `TK-${generatedMatch[3]}`;
+          const existingBk = getBookingById(bkId);
+          if (!existingBk) {
+            const fallbackDep = appState.departures.find(d => d.departure_date.replace(/-/g, '') === generatedMatch[2]) || appState.departures[0];
+            appState.bookings.unshift({
+              booking_id: bkId,
+              user_id: 'U-101',
+              departure_id: fallbackDep ? fallbackDep.departure_id : 'D-201',
+              booking_channel: 'Online',
+              adults: 1,
+              children: 0,
+              total_myr: 95,
+              payment_status: 'Paid',
+              booking_status: 'Confirmed',
+              created_at: formatNowTimestamp(),
+              special_note: 'Mobile QR sync'
+            });
+          }
+          ticket = {
+            ticket_id: tkId,
+            booking_id: bkId,
+            qr_code: cleanCode,
+            participant_count: existingBk ? (Number(existingBk.adults) + Number(existingBk.children)) : 1,
+            ticket_status: 'Valid',
+            checked_in_at: '',
+            checked_in_by: ''
+          };
+          appState.tickets.unshift(ticket);
+          saveState();
+        }
+      }
+
+      if (!ticket) {
+        return `
+          <div class="rounded-3xl bg-rose-600 text-white p-6 sm:p-8 shadow-md space-y-2">
+            <p class="text-xs font-extrabold uppercase tracking-wider text-rose-100">Result</p>
+            <h3 class="text-2xl sm:text-3xl font-extrabold">Not found</h3>
+            <p class="text-sm sm:text-base text-rose-100 font-mono">Code: ${escapeHtml(cleanCode || rawCode)}</p>
+          </div>
+        `;
+      }
+
+      const booking = getBookingById(ticket.booking_id);
+      const visitor = booking ? getUserById(booking.user_id) : null;
+      const dep = booking ? getDepartureById(booking.departure_id) : null;
+      const tour = dep ? getTourById(dep.tour_id) : null;
+      const passengerName = visitor ? visitor.full_name : 'Unknown Passenger';
+      const tripLabel = dep
+        ? `${dep.departure_id} • ${tour ? tour.tour_name : ''} (${dep.departure_date} ${dep.departure_time})`
+        : (booking ? booking.departure_id : 'Unknown Trip');
+
+      const isTripCancelled = dep && dep.status === 'Cancelled';
+      const isValid = ticket.ticket_status === 'Valid' && !isTripCancelled;
+
+      if (isValid) {
+        return `
+          <div class="rounded-3xl bg-emerald-600 text-white p-6 sm:p-8 shadow-md space-y-4">
+            <div class="space-y-1">
+              <p class="text-xs font-extrabold uppercase tracking-wider text-emerald-100">Ticket Status</p>
+              <h3 class="text-2xl sm:text-4xl font-extrabold">Valid</h3>
+            </div>
+            <div class="bg-emerald-700/60 rounded-2xl p-4 space-y-1 text-sm sm:text-base">
+              <p><span class="text-emerald-100">Passenger:</span> <strong>${escapeHtml(passengerName)}</strong> (${ticket.participant_count} seats)</p>
+              <p><span class="text-emerald-100">Trip:</span> <strong>${escapeHtml(tripLabel)}</strong></p>
+              <p class="font-mono text-xs text-emerald-100 pt-1">${escapeHtml(ticket.qr_code)}</p>
+            </div>
+            <button
+              type="button"
+              onclick="confirmScannedCheckIn('${escapeHtml(ticket.ticket_id)}')"
+              class="w-full py-4 px-6 rounded-2xl bg-sunset hover:bg-sunsethover text-white text-base sm:text-lg font-extrabold shadow-md transition"
+            >
+              Check In
+            </button>
+          </div>
+        `;
+      }
+
+      const redHeading = ticket.ticket_status === 'Used'
+        ? 'Used'
+        : (isTripCancelled || ticket.ticket_status === 'Cancelled' ? 'Cancelled' : friendlyStatusLabel(ticket.ticket_status));
+
+      return `
+        <div class="rounded-3xl bg-rose-600 text-white p-6 sm:p-8 shadow-md space-y-3">
+          <div class="space-y-1">
+            <p class="text-xs font-extrabold uppercase tracking-wider text-rose-100">Ticket Status</p>
+            <h3 class="text-2xl sm:text-4xl font-extrabold">${escapeHtml(redHeading)}</h3>
+          </div>
+          <div class="bg-rose-700/60 rounded-2xl p-4 space-y-1 text-sm sm:text-base">
+            <p><span class="text-rose-100">Passenger:</span> <strong>${escapeHtml(passengerName)}</strong> (${ticket.participant_count} seats)</p>
+            <p><span class="text-rose-100">Trip:</span> <strong>${escapeHtml(tripLabel)}</strong></p>
+            ${ticket.checked_in_at ? `<p class="text-xs text-rose-100 pt-1">Boarded at ${escapeHtml(ticket.checked_in_at)}</p>` : ''}
+            <p class="font-mono text-xs text-rose-100 pt-1">${escapeHtml(ticket.qr_code)}</p>
+          </div>
+        </div>
+      `;
+    }
+
+    function confirmScannedCheckIn(ticketId) {
+      const ticket = appState.tickets.find(t => t.ticket_id === ticketId);
+      if (!ticket || ticket.ticket_status !== 'Valid') {
+        showToast('Ticket is not valid.', 'error');
+        return;
+      }
+      const boardingTime = formatNowTimestamp();
+      ticket.ticket_status = 'Used';
+      ticket.checked_in_at = boardingTime;
+      ticket.checked_in_by = getCurrentUser().user_id;
+      qrScannedCode = ticket.qr_code;
+      saveState();
+      renderAll();
+      showToast(`Checked in at ${boardingTime}.`, 'success');
+    }
+
+    function renderBoatOperatorScanQR() {
+      return `
+        <div class="space-y-6">
+          <p class="text-sm sm:text-base font-medium text-slate-600">Scan a guest's QR ticket with the back camera to verify and check in.</p>
+
+          <!-- Camera Scanner Card -->
+          <div class="bg-white rounded-3xl border border-slate-100 p-6 sm:p-8 shadow-sm space-y-5">
+            <div class="flex flex-wrap items-center gap-3">
+              <button
+                type="button"
+                id="startCameraBtn"
+                onclick="startQrCamera()"
+                class="px-6 py-3.5 rounded-2xl bg-sunset hover:bg-sunsethover text-white text-sm sm:text-base font-extrabold shadow-sm"
+              >
+                Start Camera
+              </button>
+              <button
+                type="button"
+                id="stopCameraBtn"
+                onclick="handleStopCameraClick()"
+                class="px-6 py-3.5 rounded-2xl bg-navy hover:bg-navydark text-white text-sm sm:text-base font-bold"
+              >
+                Stop Camera
+              </button>
+            </div>
+
+            <!-- Video Preview Box -->
+            <div id="cameraViewportWrap" class="${qrCameraRunning ? '' : 'hidden'} relative overflow-hidden rounded-2xl bg-slate-900 aspect-video max-w-xl mx-auto">
+              <video id="qrScannerVideo" playsinline muted class="w-full h-full object-cover"></video>
+              <div class="absolute inset-0 border-4 border-sunset/70 rounded-2xl pointer-events-none"></div>
+            </div>
+            <canvas id="qrScannerCanvas" class="hidden"></canvas>
+
+            <!-- Fallback Manual Entry Box when Camera Fails or Blocked -->
+            <div id="cameraFallbackBox" class="${qrCameraFailed ? '' : 'hidden'} bg-amber-50 border border-amber-200 rounded-2xl p-4 sm:p-5 space-y-3">
+              <p class="text-sm font-bold text-amber-900">Camera unavailable or blocked. Type the ticket code below:</p>
+              <form id="fallbackCodeForm" class="flex flex-col sm:flex-row gap-3">
+                <input
+                  type="text"
+                  id="fallbackCodeInput"
+                  value="${escapeHtml(qrScannedCode)}"
+                  placeholder="SM-B301-20260515-A1"
+                  required
+                  class="flex-1 border border-slate-300 rounded-2xl px-4 py-3 text-base font-mono uppercase bg-white focus:outline-none focus:ring-2 focus:ring-sunset"
+                />
+                <button type="submit" class="px-6 py-3 rounded-2xl bg-sunset hover:bg-sunsethover text-white text-sm font-extrabold">
+                  Check Code
+                </button>
+              </form>
+            </div>
+          </div>
+
+          <!-- Large Scan Result Box -->
+          <div id="qrScanResultContainer">
+            ${qrScannedCode ? renderScanResultCard(qrScannedCode) : ''}
+          </div>
+        </div>
+      `;
+    }
+
+    function handleStopCameraClick() {
+      stopQrScanner();
+      const wrap = document.getElementById('cameraViewportWrap');
+      if (wrap) wrap.classList.add('hidden');
+      showToast('Camera stopped.', 'info');
+    }
+
+    async function startQrCamera() {
+      stopQrScanner();
+      qrCameraFailed = false;
+      const wrap = document.getElementById('cameraViewportWrap');
+      const fallbackBox = document.getElementById('cameraFallbackBox');
+      const video = document.getElementById('qrScannerVideo');
+      const canvas = document.getElementById('qrScannerCanvas');
+
+      if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+        qrCameraFailed = true;
+        if (fallbackBox) fallbackBox.classList.remove('hidden');
+        showToast('Camera not supported on this browser.', 'warning');
+        return;
+      }
+
+      try {
+        qrVideoStream = await navigator.mediaDevices.getUserMedia({
+          video: { facingMode: { ideal: 'environment' } },
+          audio: false
+        });
+        if (!video) return;
+        video.srcObject = qrVideoStream;
+        await video.play();
+        qrCameraRunning = true;
+        if (wrap) wrap.classList.remove('hidden');
+        if (fallbackBox) fallbackBox.classList.add('hidden');
+
+        const barcodeDetector = ('BarcodeDetector' in window)
+          ? new BarcodeDetector({ formats: ['qr_code'] })
+          : null;
+        const ctx = canvas ? canvas.getContext('2d', { willReadFrequently: true }) : null;
+
+        const scanFrame = async () => {
+          if (!qrCameraRunning || !video) return;
+          if (video.readyState === video.HAVE_ENOUGH_DATA) {
+            let detectedValue = '';
+
+            if (barcodeDetector) {
+              try {
+                const codes = await barcodeDetector.detect(video);
+                if (codes && codes.length > 0 && codes[0].rawValue) {
+                  detectedValue = codes[0].rawValue.trim();
+                }
+              } catch (_) {}
+            }
+
+            if (!detectedValue && typeof jsQR !== 'undefined' && canvas && ctx) {
+              canvas.width = video.videoWidth;
+              canvas.height = video.videoHeight;
+              ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
+              const imgData = ctx.getImageData(0, 0, canvas.width, canvas.height);
+              const qr = jsQR(imgData.data, imgData.width, imgData.height, { inversionAttempts: 'dontInvert' });
+              if (qr && qr.data) {
+                detectedValue = qr.data.trim();
+              }
+            }
+
+            if (detectedValue) {
+              qrScannedCode = detectedValue;
+              stopQrScanner();
+              if (wrap) wrap.classList.add('hidden');
+              const resContainer = document.getElementById('qrScanResultContainer');
+              if (resContainer) {
+                resContainer.innerHTML = renderScanResultCard(qrScannedCode);
+              }
+              showToast(`QR detected: ${detectedValue}`, 'info');
+              return;
+            }
+          }
+          qrScanRafId = requestAnimationFrame(scanFrame);
+        };
+
+        qrScanRafId = requestAnimationFrame(scanFrame);
+      } catch (err) {
+        qrCameraRunning = false;
+        qrCameraFailed = true;
+        if (wrap) wrap.classList.add('hidden');
+        if (fallbackBox) fallbackBox.classList.remove('hidden');
+        showToast('Camera blocked or unavailable. Enter code manually.', 'warning');
+      }
+    }
+
+    function attachScanQrListeners() {
+      const form = document.getElementById('fallbackCodeForm');
+      if (!form) return;
+      form.addEventListener('submit', (e) => {
+        e.preventDefault();
+        const input = document.getElementById('fallbackCodeInput');
+        qrScannedCode = input ? input.value.trim() : '';
+        const resContainer = document.getElementById('qrScanResultContainer');
+        if (resContainer) {
+          resContainer.innerHTML = renderScanResultCard(qrScannedCode);
+        }
+      });
+    }
+
+    function renderBoatOperatorCheckIn() {
+      const validCount = appState.tickets.filter(t => t.ticket_status === 'Valid').length;
+      const usedCount = appState.tickets.filter(t => t.ticket_status === 'Used').length;
+      const checkedInTickets = appState.tickets.filter(t => t.ticket_status === 'Used');
+
+      return `
+        <div class="space-y-6">
+          <p class="text-sm sm:text-base font-medium text-slate-600">Type a ticket code to check in valid guests once before boarding.</p>
+
+          <!-- Big Numbers -->
+          <div class="grid grid-cols-2 gap-4">
+            <div class="bg-white rounded-3xl border border-slate-100 p-5 shadow-sm">
+              <p class="text-xs font-bold text-slate-500 uppercase">Ready to Board</p>
+              <p class="text-3xl sm:text-4xl font-extrabold text-emerald-600 mt-1">${validCount}</p>
+            </div>
+            <div class="bg-white rounded-3xl border border-slate-100 p-5 shadow-sm">
+              <p class="text-xs font-bold text-slate-500 uppercase">Boarded</p>
+              <p class="text-3xl sm:text-4xl font-extrabold text-navy mt-1">${usedCount}</p>
+            </div>
+          </div>
+
+          <!-- Check-In Card -->
+          <div class="bg-white rounded-3xl border border-slate-100 p-6 sm:p-8 shadow-sm space-y-5">
+            <form id="ticketCheckInForm" class="space-y-3">
+              <label for="qrCodeInput" class="block text-sm font-extrabold text-slate-900">Ticket Code</label>
+              <div class="flex flex-col sm:flex-row gap-3">
+                <input
+                  type="text"
+                  id="qrCodeInput"
+                  placeholder="SM-B301-20260515-A1"
+                  required
+                  class="flex-1 border border-slate-300 rounded-2xl px-4 py-3.5 text-base font-mono uppercase focus:outline-none focus:ring-2 focus:ring-sunset"
+                />
+                <button type="submit" class="px-7 py-3.5 rounded-2xl bg-sunset hover:bg-sunsethover text-white text-base font-extrabold shadow-sm whitespace-nowrap">
+                  Check In Ticket
+                </button>
+              </div>
+            </form>
+
+            <!-- Quick-Tap Sample Codes -->
+            <div class="pt-2">
+              <p class="text-xs font-bold text-slate-500 mb-2">Tap a code to test:</p>
+              <div class="flex flex-wrap gap-2">
+                ${appState.tickets.map(t => `
+                  <button
+                    type="button"
+                    onclick="document.getElementById('qrCodeInput').value='${escapeHtml(t.qr_code)}'"
+                    class="px-3 py-2 rounded-xl border text-xs font-mono font-bold transition ${
+                      t.ticket_status === 'Valid'
+                        ? 'bg-emerald-50 border-emerald-200 text-emerald-900'
+                        : 'bg-slate-50 border-slate-200 text-slate-600'
+                    }"
+                  >
+                    ${escapeHtml(t.qr_code)} (${escapeHtml(t.ticket_status)})
+                  </button>
+                `).join('')}
+              </div>
+            </div>
+
+            <div id="checkInResultBox" class="hidden"></div>
+          </div>
+
+          <!-- Boarded List -->
+          <div class="bg-white rounded-3xl border border-slate-100 p-6 shadow-sm space-y-3">
+            <h3 class="text-base font-extrabold text-slate-900">Already Boarded</h3>
+            <div class="space-y-2.5">
+              ${checkedInTickets.map(tk => {
+                const booking = getBookingById(tk.booking_id);
+                const visitor = booking ? getUserById(booking.user_id) : null;
+                return `
+                  <div class="p-3.5 rounded-2xl bg-slate-50 flex items-center justify-between gap-2 text-xs sm:text-sm">
+                    <div>
+                      <span class="font-bold text-slate-900">${escapeHtml(visitor ? visitor.full_name : '')}</span>
+                      <span class="text-slate-500"> • ${tk.participant_count} seats • ${escapeHtml(tk.qr_code)}</span>
+                    </div>
+                    <span class="font-bold text-sky-800">${escapeHtml(tk.checked_in_at)}</span>
+                  </div>
+                `;
+              }).join('')}
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function attachBoatOperatorListeners() {
+      const form = document.getElementById('ticketCheckInForm');
+      if (!form) return;
+      form.addEventListener('submit', (e) => {
+        e.preventDefault();
+        const rawCode = document.getElementById('qrCodeInput').value.trim().toUpperCase();
+        const resultBox = document.getElementById('checkInResultBox');
+        const operator = getCurrentUser();
+
+        const ticket = appState.tickets.find(
+          t => t.qr_code.toUpperCase() === rawCode || t.ticket_id.toUpperCase() === rawCode
+        );
+
+        resultBox.classList.remove('hidden');
+
+        if (!ticket) {
+          resultBox.innerHTML = `
+            <div class="p-4 rounded-2xl bg-rose-100 text-rose-900 text-sm font-bold">
+              Code not found: ${escapeHtml(rawCode)}
+            </div>
+          `;
+          showToast('Invalid ticket code.', 'error');
+          return;
+        }
+
+        const booking = getBookingById(ticket.booking_id);
+        const visitor = booking ? getUserById(booking.user_id) : null;
+        const dep = booking ? getDepartureById(booking.departure_id) : null;
+
+        if (ticket.ticket_status === 'Used') {
+          resultBox.innerHTML = `
+            <div class="p-4 rounded-2xl bg-amber-100 text-amber-950 text-sm font-bold">
+              Already used at ${escapeHtml(ticket.checked_in_at)}. Cannot board twice.
+            </div>
+          `;
+          showToast('Ticket already used.', 'warning');
+          return;
+        }
+
+        if (ticket.ticket_status !== 'Valid') {
+          resultBox.innerHTML = `
+            <div class="p-4 rounded-2xl bg-rose-100 text-rose-900 text-sm font-bold">
+              Cannot board — ticket is ${escapeHtml(friendlyStatusLabel(ticket.ticket_status))}.
+            </div>
+          `;
+          showToast('Ticket is not valid.', 'error');
+          return;
+        }
+
+        if (dep && dep.status === 'Cancelled') {
+          resultBox.innerHTML = `
+            <div class="p-4 rounded-2xl bg-rose-100 text-rose-900 text-sm font-bold">
+              Trip cancelled. Boarding closed.
+            </div>
+          `;
+          showToast('Trip cancelled.', 'error');
+          return;
+        }
+
+        const boardingTime = formatNowTimestamp();
+        ticket.ticket_status = 'Used';
+        ticket.checked_in_at = boardingTime;
+        ticket.checked_in_by = operator.user_id;
+        saveState();
+
+        renderAll();
+        const freshResultBox = document.getElementById('checkInResultBox');
+        if (freshResultBox) {
+          freshResultBox.classList.remove('hidden');
+          freshResultBox.innerHTML = `
+            <div class="p-4 rounded-2xl bg-emerald-100 text-emerald-950 text-sm font-bold">
+              Boarded! ${escapeHtml(visitor ? visitor.full_name : '')} (${ticket.participant_count} seats) at ${escapeHtml(boardingTime)}.
+            </div>
+          `;
+        }
+        showToast(`Checked in at ${boardingTime}.`, 'success');
+      });
+    }
+
+    function renderBoatManifests() {
+      return `
+        <div class="space-y-6">
+          <p class="text-sm sm:text-base font-medium text-slate-600">See who is booked on each boat and how many seats are left.</p>
+
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+            ${appState.departures.map(dep => {
+              const depBookings = appState.bookings.filter(b => b.departure_id === dep.departure_id && !['Cancelled', 'Cancelled by Operator'].includes(b.booking_status));
+              const bookedPax = getBookedCount(dep.departure_id);
+              const seatsLeft = getSeatsLeft(dep.departure_id);
+
+              return `
+                <div class="bg-white rounded-3xl border border-slate-100 p-6 shadow-sm space-y-4">
+                  <div class="flex items-start justify-between">
+                    <div>
+                      <span class="text-xs font-bold text-navy bg-sky-50 px-3 py-1 rounded-full">${escapeHtml(dep.departure_id)} • ${escapeHtml(dep.boat_name)}</span>
+                      <h3 class="text-lg font-extrabold text-slate-900 mt-2">${escapeHtml(dep.departure_date)} at ${escapeHtml(dep.departure_time)}</h3>
+                    </div>
+                    ${statusBadge(dep.status)}
+                  </div>
+
+                  <div class="bg-slate-50 rounded-2xl p-4 flex justify-between text-sm">
+                    <span>Booked: <strong>${bookedPax} / ${dep.capacity}</strong></span>
+                    <span>Seats Left: <strong class="text-emerald-700">${seatsLeft}</strong></span>
+                  </div>
+
+                  <div class="space-y-2">
+                    ${depBookings.length === 0 ? `<p class="text-xs text-slate-400">No guests booked.</p>` : depBookings.map(b => {
+                      const visitor = getUserById(b.user_id);
+                      const tk = getTicketByBookingId(b.booking_id);
+                      return `
+                        <div class="flex items-center justify-between text-xs sm:text-sm p-3 rounded-2xl bg-slate-50">
+                          <div>
+                            <span class="font-bold text-slate-900">${escapeHtml(visitor ? visitor.full_name : b.user_id)}</span>
+                            <span class="text-slate-500"> (${Number(b.adults) + Number(b.children)} seats)</span>
+                          </div>
+                          <div>${tk ? statusBadge(tk.ticket_status) : statusBadge(b.payment_status)}</div>
+                        </div>
+                      `;
+                    }).join('')}
+                  </div>
+                </div>
+              `;
+            }).join('')}
+          </div>
+        </div>
+      `;
+    }
+
+    /**
+     * ============================================================================
+     * ADMIN VIEWS
+     * ============================================================================
+     */
+    function renderAdminDashboard() {
+      const totalRevenue = appState.payments
+        .filter(p => p.payment_status === 'Success')
+        .reduce((sum, p) => sum + Number(p.amount_myr || 0), 0);
+
+      const refundedTotal = appState.refunds
+        .filter(r => r.refund_status === 'Approved')
+        .reduce((sum, r) => sum + Number(r.refund_amount_myr || 0), 0);
+
+      const netRevenue = totalRevenue - refundedTotal;
+      const activeBookings = appState.bookings.filter(b => !['Cancelled', 'Cancelled by Operator', 'Refunded'].includes(b.booking_status));
+      const totalVisitors = activeBookings.reduce((sum, b) => sum + Number(b.adults) + Number(b.children), 0);
+      const pendingRefundsCount = appState.refunds.filter(r => r.refund_status === 'Pending' || r.refund_status === 'Pending Approval').length;
+
+      return `
+        <div class="space-y-6">
+          <p class="text-sm sm:text-base font-medium text-slate-600">Quick snapshot of sales, guests, boat seats, and pending money back requests.</p>
+
+          <!-- Large Numbers -->
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 sm:gap-6">
+            <div class="bg-white rounded-3xl border border-slate-100 p-6 shadow-sm">
+              <p class="text-xs font-bold text-slate-500 uppercase">Net Sales</p>
+              <p class="text-3xl sm:text-4xl font-extrabold text-navy mt-1">RM ${netRevenue}</p>
+              <p class="text-xs text-slate-500 mt-1">Returned: RM ${refundedTotal}</p>
+            </div>
+
+            <div class="bg-white rounded-3xl border border-slate-100 p-6 shadow-sm">
+              <p class="text-xs font-bold text-slate-500 uppercase">Booked Guests</p>
+              <p class="text-3xl sm:text-4xl font-extrabold text-emerald-600 mt-1">${totalVisitors}</p>
+              <p class="text-xs text-slate-500 mt-1">${activeBookings.length} active bookings</p>
+            </div>
+
+            <div class="bg-white rounded-3xl border border-slate-100 p-6 shadow-sm flex flex-col justify-between">
+              <div>
+                <p class="text-xs font-bold text-slate-500 uppercase">Money Back Queue</p>
+                <p class="text-3xl sm:text-4xl font-extrabold ${pendingRefundsCount > 0 ? 'text-sunset' : 'text-slate-900'} mt-1">${pendingRefundsCount}</p>
+              </div>
+              <button onclick="switchTab('ad_refunds')" class="mt-3 px-4 py-2.5 rounded-2xl bg-sunset hover:bg-sunsethover text-white text-xs font-extrabold self-start">
+                Open Money Back
+              </button>
+            </div>
+          </div>
+
+          <!-- Boat Seats Overview -->
+          <div class="bg-white rounded-3xl border border-slate-100 p-6 shadow-sm space-y-4">
+            <div class="flex items-center justify-between">
+              <h3 class="text-lg font-extrabold text-slate-900">Seats by Trip</h3>
+              <button onclick="switchTab('ad_departures')" class="px-4 py-2 rounded-2xl bg-navy text-white text-xs font-bold">Manage Trips</button>
+            </div>
+            <div class="space-y-4">
+              ${appState.departures.map(dep => {
+                const booked = getBookedCount(dep.departure_id);
+                const left = getSeatsLeft(dep.departure_id);
+                const pct = Math.min(100, Math.round((booked / dep.capacity) * 100));
+                return `
+                  <div class="space-y-1.5">
+                    <div class="flex flex-wrap items-center justify-between gap-2 text-xs sm:text-sm">
+                      <span class="font-bold text-slate-900">${escapeHtml(dep.departure_id)} • ${escapeHtml(dep.departure_date)} ${escapeHtml(dep.departure_time)}</span>
+                      <div class="flex items-center gap-2">
+                        <span class="text-slate-600 font-semibold">${booked}/${dep.capacity} booked (${left} left)</span>
+                        ${statusBadge(dep.status)}
+                      </div>
+                    </div>
+                    <div class="w-full h-3 bg-slate-100 rounded-full overflow-hidden">
+                      <div class="h-full rounded-full ${dep.status === 'Cancelled' ? 'bg-rose-400' : 'bg-navy'}" style="width: ${pct}%"></div>
+                    </div>
+                  </div>
+                `;
+              }).join('')}
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderAdminDepartures() {
+      return `
+        <div class="space-y-6">
+          <p class="text-sm sm:text-base font-medium text-slate-600">Change trip status or add delay minutes. Cancelling gives paid guests 100% money back.</p>
+
+          <div class="space-y-4">
+            ${appState.departures.map(dep => {
+              const tour = getTourById(dep.tour_id);
+              const seatsLeft = getSeatsLeft(dep.departure_id);
+              const delayMins = Number(dep.delay_mins || 0);
+              return `
+                <div class="bg-white rounded-3xl border border-slate-100 p-5 sm:p-6 shadow-sm flex flex-col md:flex-row md:items-center justify-between gap-4">
+                  <div class="space-y-1.5">
+                    <div class="flex flex-wrap items-center gap-2">
+                      <span class="font-extrabold text-xs text-navy bg-sky-50 px-3 py-1 rounded-full">${escapeHtml(dep.departure_id)}</span>
+                      ${statusBadge(dep.status)}
+                      <span class="text-xs font-bold text-emerald-700">${seatsLeft} seats left</span>
+                    </div>
+                    <h3 class="text-base sm:text-lg font-extrabold text-slate-900">${escapeHtml(tour ? tour.tour_name : dep.tour_id)}</h3>
+                    <p class="text-xs sm:text-sm text-slate-600">
+                      ${escapeHtml(dep.departure_date)} at ${escapeHtml(dep.departure_time)} • ${escapeHtml(dep.boat_name)}
+                      ${delayMins > 0 ? `<span class="text-amber-700 font-bold"> (Delayed +${delayMins}m &rarr; ${formatDelayedTime(dep.departure_time, delayMins)})</span>` : ''}
+                    </p>
+                  </div>
+
+                  <div class="flex flex-wrap items-center gap-3 shrink-0">
+                    <div>
+                      <label class="block text-[11px] font-bold text-slate-500 mb-1">Status</label>
+                      <select
+                        onchange="adminChangeDepartureStatus('${dep.departure_id}', this.value)"
+                        class="border border-slate-300 rounded-2xl px-3 py-2 text-xs sm:text-sm font-bold bg-white focus:outline-none focus:ring-2 focus:ring-sunset"
+                      >
+                        ${['Open', 'Limited', 'Delayed', 'Cancelled', 'Completed'].map(st => `
+                          <option value="${st}" ${dep.status === st ? 'selected' : ''}>${friendlyStatusLabel(st)}</option>
+                        `).join('')}
+                      </select>
+                    </div>
+
+                    <div>
+                      <label class="block text-[11px] font-bold text-slate-500 mb-1">Delay (mins)</label>
+                      <input
+                        type="number"
+                        min="0"
+                        max="360"
+                        step="5"
+                        value="${delayMins}"
+                        onchange="adminChangeDepartureDelay('${dep.departure_id}', this.value)"
+                        class="w-24 border border-slate-300 rounded-2xl px-3 py-2 text-xs sm:text-sm font-bold text-slate-800 focus:outline-none focus:ring-2 focus:ring-sunset"
+                      />
+                    </div>
+                  </div>
+                </div>
+              `;
+            }).join('')}
+          </div>
+        </div>
+      `;
+    }
+
+    function adminChangeDepartureDelay(departureId, delayVal) {
+      const dep = getDepartureById(departureId);
+      if (!dep) return;
+      const mins = Math.max(0, parseInt(delayVal || '0', 10));
+      dep.delay_mins = mins;
+      if (mins > 0 && (dep.status === 'Open' || dep.status === 'Limited')) {
+        dep.status = 'Delayed';
+      } else if (mins === 0 && dep.status === 'Delayed') {
+        dep.status = getSeatsLeft(departureId) <= 4 ? 'Limited' : 'Open';
+      }
+
+      if (mins > 0) {
+        const newTime = formatDelayedTime(dep.departure_time, mins);
+        appState.alerts.unshift({
+          alert_id: nextId('A', appState.alerts, 'alert_id'),
+          departure_id: departureId,
+          alert_type: 'Delay Advisory',
+          channel: 'In-App & SMS Sim',
+          message: `Trip ${departureId} on ${dep.departure_date} is delayed by ${mins} mins (New time: ${newTime}).`,
+          alert_status: 'Pending Review',
+          sent_by: getCurrentUser().user_id,
+          approved_by: '',
+          sent_at: formatNowTimestamp()
+        });
+      }
+
+      saveState();
+      renderAll();
+      showToast(
+        mins > 0
+          ? `Delayed +${mins} mins. Review alert in Alerts tab.`
+          : `Delay cleared.`,
+        'info'
+      );
+    }
+
+    function adminChangeDepartureStatus(departureId, newStatus) {
+      const dep = getDepartureById(departureId);
+      if (!dep) return;
+      dep.status = newStatus;
+
+      if (newStatus === 'Cancelled') {
+        const affectedBookings = appState.bookings.filter(
+          b => b.departure_id === departureId && !['Cancelled', 'Cancelled by Operator', 'Refunded'].includes(b.booking_status)
+        );
+        affectedBookings.forEach(b => {
+          b.booking_status = 'Cancelled by Operator';
+          const tk = getTicketByBookingId(b.booking_id);
+          if (tk && tk.ticket_status === 'Valid') {
+            tk.ticket_status = 'Cancelled';
+          }
+          if (b.payment_status === 'Paid') {
+            b.payment_status = 'Refund Pending';
+            const exists = appState.refunds.some(r => r.booking_id === b.booking_id);
+            if (!exists) {
+              appState.refunds.unshift({
+                refund_id: nextId('R', appState.refunds, 'refund_id'),
+                booking_id: b.booking_id,
+                requested_by: getCurrentUser().user_id,
+                reason: `Operator cancelled trip ${departureId}`,
+                policy_tier: '100% Operator Cancel',
+                refund_percent: 100,
+                refund_amount_myr: Number(b.total_myr),
+                refund_status: 'Pending',
+                approved_by: '',
+                updated_at: formatNowTimestamp()
+              });
+            }
+          }
+        });
+
+        appState.alerts.unshift({
+          alert_id: nextId('A', appState.alerts, 'alert_id'),
+          departure_id: departureId,
+          alert_type: 'Weather Cancellation',
+          channel: 'In-App & SMS Sim',
+          message: `Trip ${departureId} on ${dep.departure_date} is cancelled. You get 100% money back.`,
+          alert_status: 'Pending Review',
+          sent_by: getCurrentUser().user_id,
+          approved_by: '',
+          sent_at: formatNowTimestamp()
+        });
+
+        showToast(`Trip cancelled. Approve the draft alert in Alerts tab.`, 'warning');
+      } else if (newStatus === 'Completed') {
+        appState.bookings.forEach(b => {
+          if (b.departure_id === departureId && b.booking_status === 'Confirmed') {
+            b.booking_status = 'Completed';
+          }
+        });
+        showToast(`Trip marked Completed.`, 'success');
+      } else {
+        showToast(`Trip updated to ${friendlyStatusLabel(newStatus)}.`, 'info');
+      }
+
+      saveState();
+      renderAll();
+    }
+
+    function renderAdminAlerts() {
+      return `
+        <div class="space-y-6">
+          <p class="text-sm sm:text-base font-medium text-slate-600">Write or review alerts, then approve them so guests can see them.</p>
+
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+            <div class="lg:col-span-5">
+              <div class="bg-white rounded-3xl border border-slate-100 p-6 shadow-sm space-y-4">
+                <h3 class="text-lg font-extrabold text-slate-900">New Alert</h3>
+
+                <form id="sendAlertForm" class="space-y-4">
+                  <div>
+                    <label class="block text-xs font-bold text-slate-700 mb-1">Trip</label>
+                    <select id="alertDepId" class="w-full border border-slate-300 rounded-2xl px-3.5 py-2.5 text-sm">
+                      <option value="ALL">All Trips</option>
+                      ${appState.departures.map(d => `
+                        <option value="${d.departure_id}">${escapeHtml(d.departure_id)} — ${escapeHtml(d.departure_date)} ${escapeHtml(d.departure_time)}</option>
+                      `).join('')}
+                    </select>
+                  </div>
+
+                  <div class="grid grid-cols-2 gap-3">
+                    <div>
+                      <label class="block text-xs font-bold text-slate-700 mb-1">Type</label>
+                      <select id="alertType" class="w-full border border-slate-300 rounded-2xl px-3 py-2.5 text-sm">
+                        <option value="Boarding Reminder">Boarding Reminder</option>
+                        <option value="Delay Advisory">Delay Advisory</option>
+                        <option value="Weather Advisory">Weather Advisory</option>
+                        <option value="Weather Cancellation">Trip Cancelled</option>
+                      </select>
+                    </div>
+                    <div>
+                      <label class="block text-xs font-bold text-slate-700 mb-1">Channel</label>
+                      <select id="alertChannel" class="w-full border border-slate-300 rounded-2xl px-3 py-2.5 text-sm">
+                        <option value="In-App & SMS Sim">In-App &amp; SMS</option>
+                        <option value="In-App">In-App</option>
+                      </select>
+                    </div>
+                  </div>
+
+                  <div>
+                    <label class="block text-xs font-bold text-slate-700 mb-1">Message</label>
+                    <textarea id="alertMsg" rows="3" required placeholder="Write a short message for guests..." class="w-full border border-slate-300 rounded-2xl px-3.5 py-2.5 text-sm"></textarea>
+                  </div>
+
+                  <button type="submit" class="w-full py-3.5 rounded-2xl bg-sunset hover:bg-sunsethover text-white text-sm font-extrabold shadow-sm">
+                    Create Draft Alert
+                  </button>
+                </form>
+              </div>
+            </div>
+
+            <div class="lg:col-span-7 space-y-4">
+              <h3 class="text-lg font-extrabold text-slate-900">Alert List (${appState.alerts.length})</h3>
+              ${appState.alerts.map(a => `
+                <div class="bg-white rounded-3xl border ${a.alert_status === 'Pending Review' ? 'border-amber-300' : 'border-slate-100'} p-5 shadow-sm space-y-3">
+                  <div class="flex flex-wrap items-center justify-between gap-2">
+                    <div class="flex items-center gap-2">
+                      <span class="text-xs font-extrabold text-navy bg-sky-50 px-3 py-1 rounded-full">${escapeHtml(a.departure_id)}</span>
+                      <span class="text-xs font-bold text-slate-700">${escapeHtml(a.alert_type)}</span>
+                    </div>
+                    ${statusBadge(a.alert_status || 'Approved')}
+                  </div>
+                  <p class="text-sm text-slate-800">${escapeHtml(a.message)}</p>
+                  <div class="flex flex-wrap items-center justify-between gap-2 pt-1">
+                    <span class="text-xs text-slate-400">${escapeHtml(a.sent_at)}</span>
+                    ${a.alert_status === 'Pending Review' ? `
+                      <div class="flex items-center gap-2">
+                        <button onclick="openEditAlertModal('${a.alert_id}')" class="px-3.5 py-2 rounded-xl border border-slate-200 text-xs font-bold text-slate-700 hover:bg-slate-50">
+                          Edit
+                        </button>
+                        <button onclick="approveAlert('${a.alert_id}')" class="px-4 py-2 rounded-xl bg-sunset hover:bg-sunsethover text-white text-xs font-extrabold">
+                          Approve Alert
+                        </button>
+                      </div>
+                    ` : `<span class="text-xs font-semibold text-emerald-700">Live to guests</span>`}
+                  </div>
+                </div>
+              `).join('')}
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function openEditAlertModal(alertId) {
+      const alertObj = appState.alerts.find(a => a.alert_id === alertId);
+      if (!alertObj) return;
+
+      openModal(`
+        <div class="p-6 sm:p-7 space-y-4">
+          <div class="flex items-start justify-between">
+            <h3 class="text-xl font-extrabold text-slate-900">Review &amp; Approve Alert</h3>
+            <button onclick="closeModal()" class="text-slate-400 hover:text-slate-700 text-2xl font-bold leading-none">&times;</button>
+          </div>
+          <form id="editAlertForm" class="space-y-4">
+            <div>
+              <label class="block text-xs font-bold text-slate-700 mb-1.5">Message for ${escapeHtml(alertObj.departure_id)}</label>
+              <textarea id="editAlertMsg" rows="3" required class="w-full border border-slate-300 rounded-2xl px-3.5 py-2.5 text-sm">${escapeHtml(alertObj.message)}</textarea>
+            </div>
+            <div class="flex justify-end gap-2">
+              <button type="button" onclick="closeModal()" class="px-4 py-3 rounded-2xl border border-slate-200 text-sm font-semibold text-slate-700">Cancel</button>
+              <button type="submit" class="px-6 py-3 rounded-2xl bg-sunset hover:bg-sunsethover text-white text-sm font-extrabold">Save &amp; Approve</button>
+            </div>
+          </form>
+        </div>
+      `);
+
+      document.getElementById('editAlertForm').addEventListener('submit', (e) => {
+        e.preventDefault();
+        alertObj.message = document.getElementById('editAlertMsg').value.trim();
+        alertObj.alert_status = 'Approved';
+        alertObj.approved_by = getCurrentUser().user_id;
+        alertObj.sent_at = formatNowTimestamp();
+        saveState();
+        closeModal();
+        renderAll();
+        showToast('Alert approved and sent to guests.', 'success');
+      });
+    }
+
+    function approveAlert(alertId) {
+      const alertObj = appState.alerts.find(a => a.alert_id === alertId);
+      if (!alertObj) return;
+      alertObj.alert_status = 'Approved';
+      alertObj.approved_by = getCurrentUser().user_id;
+      alertObj.sent_at = formatNowTimestamp();
+      saveState();
+      renderAll();
+      showToast('Alert approved and sent to guests.', 'success');
+    }
+
+    function attachAdminAlertListener() {
+      const form = document.getElementById('sendAlertForm');
+      if (!form) return;
+      form.addEventListener('submit', (e) => {
+        e.preventDefault();
+        const departure_id = document.getElementById('alertDepId').value;
+        const alert_type = document.getElementById('alertType').value;
+        const channel = document.getElementById('alertChannel').value;
+        const message = document.getElementById('alertMsg').value.trim();
+        if (!message) return;
+
+        appState.alerts.unshift({
+          alert_id: nextId('A', appState.alerts, 'alert_id'),
+          departure_id,
+          alert_type,
+          channel,
+          message,
+          alert_status: 'Pending Review',
+          sent_by: getCurrentUser().user_id,
+          approved_by: '',
+          sent_at: formatNowTimestamp()
+        });
+
+        saveState();
+        renderAll();
+        showToast('Draft alert created. Approve it to publish.', 'info');
+      });
+    }
+
+    /**
+     * ============================================================================
+     * MASTER RENDER DISPATCHER
+     * ============================================================================
+     */
+    function renderAll() {
+      renderHeader();
+      const user = getCurrentUser();
+      const main = document.getElementById('appMain');
+
+      if (!user) {
+        main.innerHTML = renderAuthScreen();
+        attachAuthListeners();
+        return;
+      }
+
+      switch (activeTab) {
+        case 't_explore':
+          main.innerHTML = renderTouristExplore(user);
+          break;
+        case 't_bookings':
+          main.innerHTML = renderTouristBookings(user);
+          break;
+        case 't_tickets':
+          main.innerHTML = renderTouristTickets(user);
+          break;
+        case 't_alerts':
+          main.innerHTML = renderTouristAlertsAndFeedback(user);
+          break;
+
+        case 'fd_bookings':
+          main.innerHTML = renderFrontDeskBookings();
+          break;
+        case 'fd_walkin':
+          main.innerHTML = renderFrontDeskWalkIn();
+          break;
+        case 'fd_refunds':
+          main.innerHTML = renderRefundLedger(false);
+          break;
+
+        case 'bo_scan':
+          main.innerHTML = renderBoatOperatorScanQR();
+          attachScanQrListeners();
+          break;
+        case 'bo_checkin':
+          main.innerHTML = renderBoatOperatorCheckIn();
+          attachBoatOperatorListeners();
+          break;
+        case 'bo_manifest':
+          main.innerHTML = renderBoatManifests();
+          break;
+
+        case 'ad_dashboard':
+          main.innerHTML = renderAdminDashboard();
+          break;
+        case 'ad_departures':
+          main.innerHTML = renderAdminDepartures();
+          break;
+        case 'ad_refunds':
+          main.innerHTML = renderRefundLedger(true);
+          break;
+        case 'ad_alerts':
+          main.innerHTML = renderAdminAlerts();
+          attachAdminAlertListener();
+          break;
+
+        default:
+          main.innerHTML = renderTouristExplore(user);
+      }
+    }
+
+    activeTab = getDefaultTabForRole(getCurrentUser().role);
+    renderAll();
+  </script>
+</body>
+</html>
